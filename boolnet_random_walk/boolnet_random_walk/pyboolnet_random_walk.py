@@ -1,3 +1,5 @@
+from datetime import datetime
+from pathlib import Path
 import sys
 
 import fastrand
@@ -10,23 +12,25 @@ from .util import parse_args
 def main():
     fname, bound = parse_args()
 
+    tic = datetime.now()
     primes = bnet2primes(fname)
     s = random_state(primes)
-    for x in range(bound):
+    for x in range(1, bound+1):
         for v in s.values():
             sys.stdout.write(str(v))
         sys.stdout.write("\n")
         successors = successors_asynchronous(primes, s)
         if not successors:
-            print(f"Reached a deadlock state.\n(count={x})", file=sys.stderr)
+            print("Reached a deadlock state.", file=sys.stderr)
             break
         elif len(successors) == 1 and successors[0] == s:
-            print(f"Reached a steady state.\n(count={x})", file=sys.stderr)
+            print("Reached a steady state.", file=sys.stderr)
             break
         s = successors[fastrand.pcg32bounded(len(successors))]
     else:
-        print(f"Bound reached.\n(count={bound})", file=sys.stderr)
-
+        print("Bound reached.", file=sys.stderr)
+    toc = datetime.now()
+    print(f"boolnet,{Path(fname).stem},{x},{toc - tic}", file=sys.stderr)
 
 if __name__ == "__main__":
     main()

@@ -15,6 +15,12 @@ dependencies = [
 pbn = "boolnet_random_walk.pyboolnet_random_walk:main"
 aeon = "boolnet_random_walk.aeon_random_walk:main"
 pymaboss = "boolnet_random_walk.maboss_random_walk:main"
+biolqm = "boolnet_random_walk.biolqm_random_walk:main"
 
 [tool.uv]
 package = true
+
+[dependency-groups]
+dev = [
+    "isort>=8.0.1",
+]
