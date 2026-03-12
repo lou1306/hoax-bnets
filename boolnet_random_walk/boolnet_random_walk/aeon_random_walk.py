@@ -26,7 +26,6 @@ def main():
             break
 
         new_state: dict = next(space.sample_items())[1].to_named_dict()
-        input
         if space.is_singleton() and new_state == s:
             print("Reached a steady state.", file=sys.stderr)
             break
