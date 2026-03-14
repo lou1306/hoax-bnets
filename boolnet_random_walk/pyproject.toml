@@ -10,13 +10,17 @@ dependencies = [
     "hoax-hoa-executor",
     "maboss>=0.8.12",
     "pyboolnet>=3.0.16",
+    "seaborn>=0.13.2",
 ]
 
 [project.scripts]
 pbn = "boolnet_random_walk.pyboolnet_mixed:main"
+rbn = "boolnet_random_walk.boolnet_random_walk:main"
 aeon = "boolnet_random_walk.aeon_random_walk:main"
 pymaboss = "boolnet_random_walk.maboss_random_walk:main"
 biolqm = "boolnet_random_walk.biolqm_random_walk:main"
+plot_data = "boolnet_random_walk.plot:main"
+bnet_stats = "boolnet_random_walk.bnet_stats:main"
 
 [tool.uv]
 package = true
