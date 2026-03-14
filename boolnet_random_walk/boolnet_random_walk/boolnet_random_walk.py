@@ -1,5 +1,3 @@
-from contextlib import redirect_stderr
-import os
 from datetime import datetime
 from pathlib import Path
 from subprocess import Popen, PIPE

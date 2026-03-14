@@ -4,12 +4,12 @@ from pathlib import Path
 
 
 def usage(code: int = 0):
-    print("Usage: pythdon main.py <bnet> <bound>")
+    print(f"Usage: {Path(sys.argv[0]).stem} <bnet> <bound>")
     sys.exit(code)
 
 
 def printout(tool: str, fname: Path, steps: int, time: datetime.timedelta):
-    name  = fname.stem
+    name = fname.stem
     if fname.stem == "model":
         name = fname.parent.name.split("__")[-1]
         name = name.lower().replace("[", "").replace("]", "")
