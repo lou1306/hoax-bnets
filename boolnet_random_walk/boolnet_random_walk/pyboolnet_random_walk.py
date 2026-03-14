@@ -21,16 +21,16 @@ def main():
         sys.stdout.write("\n")
         successors = successors_asynchronous(primes, s)
         if not successors:
-            print("Reached a deadlock state.", file=sys.stderr)
+            print("Reached a deadlock state.")
             break
         elif len(successors) == 1 and successors[0] == s:
-            print("Reached a steady state.", file=sys.stderr)
+            print("Reached a steady state.")
             break
         s = successors[fastrand.pcg32bounded(len(successors))]
     else:
-        print("Bound reached.", file=sys.stderr)
+        print("Bound reached.")
     toc = datetime.now()
-    print(f"boolnet,{Path(fname).stem},{x},{toc - tic}", file=sys.stderr)
+    print(f"pyboolnet,{Path(fname).stem},{x},{toc - tic}", file=sys.stderr)
 
 if __name__ == "__main__":
     main()

@@ -5,16 +5,18 @@ from datetime import datetime
 from pathlib import Path
 from subprocess import Popen, check_output, PIPE
 
-from .util import parse_args
+from .util import parse_args, printout
+
+DIR = Path(__file__).parent.parent.parent
 
 
 def main():
     fname, bound = parse_args()
     base_cmd = [
-        "java", "-jar", "../scripts/bioLQM-0.6.1.jar", fname,
+        "java", "-jar", str(DIR / "scripts/bioLQM-0.8-SNAPSHOT.jar"), fname,
         "-r", "random", "-m"]
     # Hack to find size of state vector
-    out = check_output([*base_cmd, "0"]).decode()
+    out = check_output([*base_cmd, "0"]).decode().splitlines()[-1]
     s0 = "".join(choice("01") for _ in range(len(out.strip())))
 
     tic = datetime.now()
@@ -22,8 +24,7 @@ def main():
     tee = Popen(["tee", "/dev/stderr"], stdin=biolqm.stdout, stdout=sys.stdout, stderr=PIPE)
     wc = check_output(["wc", "-l"], stdin=tee.stderr).decode().strip()
     toc = datetime.now()
-
-    print(f"biolqm,{Path(fname).stem},{wc},{toc - tic}", file=sys.stderr)
+    printout("biolqm", Path(fname), int(wc), toc - tic)
 
 
 if __name__ == "__main__":
