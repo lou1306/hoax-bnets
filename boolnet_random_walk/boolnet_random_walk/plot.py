@@ -23,7 +23,11 @@ def main():
     df = pd.DataFrame(columns=dtypes.keys())
     for file in sys.argv[1:]:
         df_file = pd.read_csv(file, header=None, names=dtypes.keys())
-        df_file["time"] = df_file["time"].apply(parse_timedelta)
+        try:
+            df_file["time"] = df_file["time"].apply(parse_timedelta)
+        except Exception:
+            print(f"Warning: could not parse time in {file}. Quitting.")
+            sys.exit(1)
         df = df.astype(dtypes)
         df = pd.concat([df, df_file])
     models = sorted(set(df["model"].values.tolist()))
@@ -34,8 +38,6 @@ def main():
         lambda x: "short" if x <= max_steps / 2 else "long")
 
     for model in models:
-        # kwargs = {}
-        # for i, tool in enumerate(tools):
         df_model = df[df["model"] == model]
         tools_sorted = sorted(set(df_model["tool"].values.tolist()))
 
