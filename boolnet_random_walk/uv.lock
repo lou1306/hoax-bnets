@@ -317,7 +317,7 @@ wheels = [
 [[package]]
 name = "hoax-hoa-executor"
 version = "0.1.6"
-source = { git = "https://github.com/lou1306/hoax?branch=sympy#108a6a1fbb34f7b3de9d37c4f9cdbf6ec074b1fb" }
+source = { git = "https://github.com/lou1306/hoax?branch=sympy#58b046caa3ff95c71b189a4ee5af8a524a5e8819" }
 dependencies = [
     { name = "bidict" },
     { name = "bnet2hoa" },
