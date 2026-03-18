@@ -18,6 +18,7 @@ dependencies = [
 pbn = "boolnet_random_walk.pyboolnet_mixed:main"
 rbn = "boolnet_random_walk.boolnet_random_walk:main"
 aeon = "boolnet_random_walk.aeon_random_walk:main"
+assa = "boolnet_random_walk.assa_random_walk:main"
 pymaboss = "boolnet_random_walk.maboss_random_walk:main"
 biolqm = "boolnet_random_walk.biolqm_random_walk:main"
 plot_data = "boolnet_random_walk.plot:main"
