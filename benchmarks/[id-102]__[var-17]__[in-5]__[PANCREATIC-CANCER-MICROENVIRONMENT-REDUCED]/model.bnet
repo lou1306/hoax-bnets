@@ -1,0 +1,26 @@
+# model in BoolNet format
+# the header targets, factors is mandatory to be importable in the R package BoolNet
+
+targets, factors
+v_Acts,              !v_ERKs&!v_IFNg&v_NFkBs&v_TGFb | !v_ERKs&v_IFNg&v_NFkBs&v_TGFb&!v_Thiazolidinedione | v_ERKs&!v_IFNg&v_TGFb | v_ERKs&v_IFNg&v_TGFb&!v_Thiazolidinedione
+v_Autp,              !v_BCLXLp&!v_CASPp&!v_PIP3p | !v_BCLXLp&!v_CASPp&v_PIP3p&v_RASp | !v_BCLXLp&v_CASPp&v_PIP3p&v_RASp | v_BCLXLp&v_PIP3p&v_RASp
+v_BCLXLp,            !v_P53p&!v_PIP3p&!v_RASp&v_STATp | !v_P53p&!v_PIP3p&v_RASp | !v_P53p&v_PIP3p
+v_CASPp,             !v_BCLXLp&!v_PIP3p | v_BCLXLp&v_P53p&!v_PIP3p
+v_ERKs,              !v_RASs&v_TGFb | v_RASs
+v_HER2p,             0
+v_IFNg,              0
+v_Migs,              v_Acts&v_ERKs&v_PIP3s
+v_NFkBs,             !v_PIP3s&v_TNFa | v_PIP3s
+v_P21p,              !v_P53p&!v_STATp&v_TGFb | v_P53p&!v_STATp
+v_P53p,              !v_P21p&!v_P53p | !v_P21p&v_P53p&v_PIP3p | v_P21p&!v_P53p&!v_PIP3p
+v_P53s,              !v_P53s&!v_PIP3s&v_RASs
+v_PIP3p,             !v_HER2p&!v_P53p&v_RASp | v_HER2p&!v_P53p
+v_PIP3s,             !v_P53s&!v_RASs&v_TGFb | !v_P53s&v_RASs
+v_Prop,              !v_P21p&v_PIP3p&v_RASp
+v_Pros,              v_ERKs&!v_P53s
+v_RASp,              !v_ERKs&!v_HER2p&v_RASp | !v_ERKs&v_HER2p | v_ERKs
+v_RASs,              !v_ERKs&!v_NFkBs&!v_PIP3p&!v_RASp&v_STATp | !v_ERKs&!v_NFkBs&!v_PIP3p&v_RASp | !v_ERKs&!v_NFkBs&v_PIP3p | !v_ERKs&v_NFkBs | v_ERKs
+v_STATp,             v_HER2p
+v_TGFb,              0
+v_TNFa,              0
+v_Thiazolidinedione, 0

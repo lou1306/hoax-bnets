@@ -1,0 +1,139 @@
+type=synchronous
+n=22
+perturbation=0
+nodeNames
+v_Acts
+v_Autp
+v_BCLXLp
+v_CASPp
+v_ERKs
+v_HER2p
+v_IFNg
+v_Migs
+v_NFkBs
+v_P21p
+v_P53p
+v_P53s
+v_PIP3p
+v_PIP3s
+v_Prop
+v_Pros
+v_RASp
+v_RASs
+v_STATp
+v_TGFb
+v_TNFa
+v_Thiazolidinedione
+endNodeNames
+node v_Acts
+0.5 :    (((v_ERKs)&(v_TGFb)&(!(v_IFNg)))|((v_ERKs)&(v_IFNg)&(v_TGFb)&(!(v_Thiazolidinedione)))|((v_NFkBs)&(v_TGFb)&(!(v_ERKs))&(!(v_IFNg)))|((v_IFNg)&(v_NFkBs)&(v_TGFb)&(!(v_ERKs))&(!(v_Thiazolidinedione))))
+0.5 :   v_Acts
+endNode
+node v_Autp
+0.5 :    (((v_BCLXLp)&(v_PIP3p)&(v_RASp))|((v_CASPp)&(v_PIP3p)&(v_RASp)&(!(v_BCLXLp)))|((!(v_BCLXLp))&(!(v_CASPp))&(!(v_PIP3p)))|((v_PIP3p)&(v_RASp)&(!(v_BCLXLp))&(!(v_CASPp))))
+0.5 :   v_Autp
+endNode
+node v_BCLXLp
+0.5 :    (((v_PIP3p)&(!(v_P53p)))|((v_RASp)&(!(v_P53p))&(!(v_PIP3p)))|((v_STATp)&(!(v_P53p))&(!(v_PIP3p))&(!(v_RASp))))
+0.5 :   v_BCLXLp
+endNode
+node v_CASPp
+0.5 :    (((!(v_BCLXLp))&(!(v_PIP3p)))|((v_BCLXLp)&(v_P53p)&(!(v_PIP3p))))
+0.5 :   v_CASPp
+endNode
+node v_ERKs
+0.5 :    ((v_RASs)|((v_TGFb)&(!(v_RASs))))
+0.5 :   v_ERKs
+endNode
+node v_HER2p
+0.5 :    FALSE
+0.5 :   v_HER2p
+endNode
+node v_IFNg
+0.5 :    FALSE
+0.5 :   v_IFNg
+endNode
+node v_Migs
+0.5 :    ((v_Acts)&(v_ERKs)&(v_PIP3s))
+0.5 :   v_Migs
+endNode
+node v_NFkBs
+0.5 :    ((v_PIP3s)|((v_TNFa)&(!(v_PIP3s))))
+0.5 :   v_NFkBs
+endNode
+node v_P21p
+0.5 :    (((v_P53p)&(!(v_STATp)))|((v_TGFb)&(!(v_P53p))&(!(v_STATp))))
+0.5 :   v_P21p
+endNode
+node v_P53p
+0.5 :    (((!(v_P21p))&(!(v_P53p)))|((v_P53p)&(v_PIP3p)&(!(v_P21p)))|((v_P21p)&(!(v_P53p))&(!(v_PIP3p))))
+0.5 :   v_P53p
+endNode
+node v_P53s
+0.5 :    ((v_RASs)&(!(v_P53s))&(!(v_PIP3s)))
+0.5 :   v_P53s
+endNode
+node v_PIP3p
+0.5 :    (((v_HER2p)&(!(v_P53p)))|((v_RASp)&(!(v_HER2p))&(!(v_P53p))))
+0.5 :   v_PIP3p
+endNode
+node v_PIP3s
+0.5 :    (((v_RASs)&(!(v_P53s)))|((v_TGFb)&(!(v_P53s))&(!(v_RASs))))
+0.5 :   v_PIP3s
+endNode
+node v_Prop
+0.5 :    ((v_PIP3p)&(v_RASp)&(!(v_P21p)))
+0.5 :   v_Prop
+endNode
+node v_Pros
+0.5 :    ((v_ERKs)&(!(v_P53s)))
+0.5 :   v_Pros
+endNode
+node v_RASp
+0.5 :    ((v_ERKs)|((v_HER2p)&(!(v_ERKs)))|((v_RASp)&(!(v_ERKs))&(!(v_HER2p))))
+0.5 :   v_RASp
+endNode
+node v_RASs
+0.5 :    ((v_ERKs)|((v_NFkBs)&(!(v_ERKs)))|((v_PIP3p)&(!(v_ERKs))&(!(v_NFkBs)))|((v_RASp)&(!(v_ERKs))&(!(v_NFkBs))&(!(v_PIP3p)))|((v_STATp)&(!(v_ERKs))&(!(v_NFkBs))&(!(v_PIP3p))&(!(v_RASp))))
+0.5 :   v_RASs
+endNode
+node v_STATp
+0.5 :    (v_HER2p)
+0.5 :   v_STATp
+endNode
+node v_TGFb
+0.5 :    FALSE
+0.5 :   v_TGFb
+endNode
+node v_TNFa
+0.5 :    FALSE
+0.5 :   v_TNFa
+endNode
+node v_Thiazolidinedione
+0.5 :    FALSE
+0.5 :   v_Thiazolidinedione
+endNode
+npNode
+v_Acts
+v_Autp
+v_BCLXLp
+v_CASPp
+v_ERKs
+v_HER2p
+v_IFNg
+v_Migs
+v_NFkBs
+v_P21p
+v_P53p
+v_P53s
+v_PIP3p
+v_PIP3s
+v_Prop
+v_Pros
+v_RASp
+v_RASs
+v_STATp
+v_TGFb
+v_TNFa
+v_Thiazolidinedione
+endNpNode

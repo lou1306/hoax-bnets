@@ -1,0 +1,121 @@
+type=synchronous
+n=19
+perturbation=0
+nodeNames
+v_ARE
+v_ATM
+v_Akt
+v_Bach1
+v_Bad
+v_Bcl2
+v_GSK3b
+v_Keap1
+v_Mdm2
+v_Nrf2
+v_PI3K
+v_PIP2
+v_PIP3
+v_PKC
+v_PTEN
+v_ROS
+v_Ras
+v_Stress
+v_p53
+endNodeNames
+node v_ARE
+0.5 :    ((v_Nrf2)&(!(v_ARE))&(!(v_Bach1))&(!(v_GSK3b)))
+0.5 :   v_ARE
+endNode
+node v_ATM
+0.5 :    (v_ROS)
+0.5 :   v_ATM
+endNode
+node v_Akt
+0.5 :    (v_PIP3)
+0.5 :   v_Akt
+endNode
+node v_Bach1
+0.5 :    (!(v_ROS))
+0.5 :   v_Bach1
+endNode
+node v_Bad
+0.5 :    (!(v_Akt))
+0.5 :   v_Bad
+endNode
+node v_Bcl2
+0.5 :    ((!(v_Bad))&(!(v_p53)))
+0.5 :   v_Bcl2
+endNode
+node v_GSK3b
+0.5 :    (!(v_Akt))
+0.5 :   v_GSK3b
+endNode
+node v_Keap1
+0.5 :    (((v_Keap1)&(!(v_Bach1)))|((v_Nrf2)&(!(v_Bach1))&(!(v_Keap1))))
+0.5 :   v_Keap1
+endNode
+node v_Mdm2
+0.5 :    (((v_Akt)&(!(v_ATM)))|((v_p53)&(!(v_ATM))&(!(v_Akt))))
+0.5 :   v_Mdm2
+endNode
+node v_Nrf2
+0.5 :    ((v_Akt)|((!(v_Akt))&(!(v_Keap1)))|((v_Keap1)&(v_PKC)&(!(v_Akt))))
+0.5 :   v_Nrf2
+endNode
+node v_PI3K
+0.5 :    (v_Ras)
+0.5 :   v_PI3K
+endNode
+node v_PIP2
+0.5 :    (v_PI3K)
+0.5 :   v_PIP2
+endNode
+node v_PIP3
+0.5 :    ((v_PIP2)&(!(v_PTEN)))
+0.5 :   v_PIP3
+endNode
+node v_PKC
+0.5 :    ((v_ROS)&(!(v_ARE)))
+0.5 :   v_PKC
+endNode
+node v_PTEN
+0.5 :    (!(v_ROS))
+0.5 :   v_PTEN
+endNode
+node v_ROS
+0.5 :    ((v_Stress)&(!(v_ARE)))
+0.5 :   v_ROS
+endNode
+node v_Ras
+0.5 :    (v_ROS)
+0.5 :   v_Ras
+endNode
+node v_Stress
+0.5 :    FALSE
+0.5 :   v_Stress
+endNode
+node v_p53
+0.5 :    ((v_ATM)&(!(v_Mdm2)))
+0.5 :   v_p53
+endNode
+npNode
+v_ARE
+v_ATM
+v_Akt
+v_Bach1
+v_Bad
+v_Bcl2
+v_GSK3b
+v_Keap1
+v_Mdm2
+v_Nrf2
+v_PI3K
+v_PIP2
+v_PIP3
+v_PKC
+v_PTEN
+v_ROS
+v_Ras
+v_Stress
+v_p53
+endNpNode
