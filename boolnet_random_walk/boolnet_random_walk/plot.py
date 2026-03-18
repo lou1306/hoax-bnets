@@ -31,6 +31,7 @@ def parse_timedelta(s: str) -> float:
 
 PRETTY_TOOL_NAMES = {
     "aeon": "Aeon.Py",
+    "assa": "ASSA-PBN",
     "biolqm": "BioLQM",
     "boolnet": "BoolNet",
     "hoax-old": r"$\textsc{Hoax}_\textsc{old}$",
@@ -41,13 +42,14 @@ PRETTY_TOOL_NAMES = {
 
 
 SHORT_TOOL_NAMES = {
-    PRETTY_TOOL_NAMES["aeon"]: r"$\mathsf{A}$",
+    PRETTY_TOOL_NAMES["aeon"]: r"$\mathsf{Ae}$",
+    PRETTY_TOOL_NAMES["assa"]: r"$\mathsf{As}$",
     PRETTY_TOOL_NAMES["biolqm"]: r"$\mathsf{Bl}$",
     PRETTY_TOOL_NAMES["boolnet"]: r"$\mathsf{Bn}$",
     PRETTY_TOOL_NAMES["hoax-old"]: r"$\mathsf{Ho}$",
     PRETTY_TOOL_NAMES["hoax"]: r"$\mathsf{Hx}$",
     PRETTY_TOOL_NAMES["hoax_cache"]: r"$\mathsf{Hc}$",
-    PRETTY_TOOL_NAMES["pyboolnet"]: r"$\mathsf{P}$",
+    PRETTY_TOOL_NAMES["pyboolnet"]: r"$\mathsf{Pb}$",
 }
 
 
@@ -100,8 +102,8 @@ def main():
     dtypes = {"tool": str, "model": str, "steps": int, "time": float}
     df = pd.DataFrame(columns=dtypes.keys())
     for file in sys.argv[1:]:
-        df_file = pd.read_csv(file, header=None, names=dtypes.keys())
         try:
+            df_file = pd.read_csv(file, header=None, names=dtypes.keys())
             df_file["time"] = df_file["time"].apply(parse_timedelta)
         except Exception:
             print(f"Warning: could not parse time in {file}. Quitting.")
@@ -173,6 +175,7 @@ def main():
         # ax.set_xlabel("Tool", fontsize=AXIS_LABEL_SIZE)
         ax.set_xlabel(None)
         ax.set_ylabel(None)
+        ax.tick_params(axis='both', labelsize=TICK_LABEL_SIZE)
         # ax.yaxis.set_major_formatter(ScalarFormatter())
         # ax.set_title(model, fontsize=20)
         # ax.set_xticks(ax.get_xticks())
@@ -221,7 +224,10 @@ def main():
     print(max_length)
 
     plt.figure(figsize=set_size(347.12354, fraction=0.9, ratio=0.5))
-    ax = sns.histplot(data=df[df["steps"] < max_steps], y="steps",
+    df_short_traces = df[df["steps"] < max_steps]
+    tools_sorted = sorted(set(df_short_traces["tool"].values.tolist()))
+
+    ax = sns.histplot(data=df_short_traces, y="steps",
                       hue="tool",
                       hue_order=tools_sorted, multiple="stack",
                       bins=15, log_scale=True)
@@ -232,7 +238,6 @@ def main():
     ax.set_ylabel("Trace Length", fontsize=AXIS_LABEL_SIZE)
     ax.set_xlabel("Count", fontsize=AXIS_LABEL_SIZE)
     ax.set_yticks(ax.get_yticks())
-    
     ax.set_yticklabels(ax.get_yticklabels(), fontsize=TICK_LABEL_SIZE)
 
     ax.set_xticks([x for x in ax.get_xticks() if x % 500 == 0])
