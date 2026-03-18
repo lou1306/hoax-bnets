@@ -60,17 +60,13 @@ wheels = [
 [[package]]
 name = "bnet2hoa"
 version = "0.3.1"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/lou1306/bnet2hoa.git?branch=master#f86c735dddebc27cd1b2e4d2cc3c781d8360f2b9" }
 dependencies = [
     { name = "cython" },
     { name = "lark" },
     { name = "msgspec" },
     { name = "setuptools" },
     { name = "sympy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/54/40/a8d743ad72fa986472ee410aa587910b3d5719d06b304b7ab3e97980523a/bnet2hoa-0.3.1.tar.gz", hash = "sha256:91ba29e72f7399ff38872db60c7e8ac23ef77c2af08ae1b8a6be0449a2ccbd46", size = 647602, upload-time = "2026-03-14T16:11:34.139Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/49/c7f1e4d0a43585757864d2e658162675028e6e462f3fd8c6797e62fc5f58/bnet2hoa-0.3.1-py3-none-any.whl", hash = "sha256:9ee274cf9cbc8d048112d65c698abeb4382a6113223d1fbe59e2b568632e254e", size = 149038, upload-time = "2026-03-14T16:11:32.383Z" },
 ]
 
 [[package]]

@@ -29,6 +29,7 @@ package = true
 
 [tool.uv.sources]
 hoax-hoa-executor = { git = "https://github.com/lou1306/hoax", branch = "sympy" }
+bnet2hoa = { git = "https://github.com/lou1306/bnet2hoa.git", branch = "master" }
 
 [dependency-groups]
 dev = [
