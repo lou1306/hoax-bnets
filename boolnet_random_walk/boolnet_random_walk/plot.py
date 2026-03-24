@@ -160,12 +160,13 @@ def main():
             palette="colorblind",
             # size=1, edgecolor="gray",
             log_scale=True,
+            fill=False,
             # dodge=True, #alpha=.8,
-            linewidth=0.1,
+            linewidth=0.4,
             # width=0.6, 
             # showfliers=True,
             # fliersize=1.2,
-            split=True, inner=None,
+            split=True, inner="quartile",
             density_norm='width',
             order=order, hue_order=[short, long])
 
@@ -235,10 +236,10 @@ def main():
                labels=[SHORT_TOOL_NAMES.get(tool, tool) for tool in tools_sorted],
                ncol=2)
 
-    ax.set_ylabel("Trace Length", fontsize=AXIS_LABEL_SIZE)
-    ax.set_xlabel("Count", fontsize=AXIS_LABEL_SIZE)
+    ax.set_ylabel("Trace Length", fontsize=AXIS_LABEL_SIZE-2)
+    ax.set_xlabel("Count", fontsize=AXIS_LABEL_SIZE-2)
     ax.set_yticks(ax.get_yticks())
-    ax.set_yticklabels(ax.get_yticklabels(), fontsize=TICK_LABEL_SIZE)
+    ax.set_yticklabels(ax.get_yticklabels(), fontsize=TICK_LABEL_SIZE-2)
 
     ax.set_xticks([x for x in ax.get_xticks() if x % 500 == 0])
     fmt = ScalarFormatter()
