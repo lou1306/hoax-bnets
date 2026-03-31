@@ -1,10 +1,9 @@
-from importlib import resources
-import os
 import sys
-from random import choice
 from datetime import datetime
+from importlib import resources
 from pathlib import Path
-from subprocess import Popen, check_output, PIPE
+from random import choice
+from subprocess import PIPE, Popen, check_output
 
 from .util import parse_args, printout
 
@@ -25,7 +24,7 @@ def main():
 
     tic = datetime.now()
     biolqm = Popen([*base_cmd, str(bound-1), "-i", s0], stdout=PIPE)
-    tee = Popen(["tee", "/dev/stderr"], stdin=biolqm.stdout, stdout=sys.stdout, stderr=PIPE)
+    tee = Popen(["tee", "/dev/stderr"], stdin=biolqm.stdout, stdout=sys.stdout, stderr=PIPE)  # noqa: E501
     wc = check_output(["wc", "-l"], stdin=tee.stderr).decode().strip()
     toc = datetime.now()
     printout("biolqm", Path(fname), int(wc), toc - tic)

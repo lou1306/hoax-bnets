@@ -1,10 +1,8 @@
-from importlib import resources
 import os
-import sys
-from random import choice
 from datetime import datetime
+from importlib import resources
 from pathlib import Path
-from subprocess import Popen, check_output, PIPE
+from subprocess import check_output
 
 from .util import parse_args, printout
 

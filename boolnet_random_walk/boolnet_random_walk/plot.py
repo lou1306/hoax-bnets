@@ -1,12 +1,12 @@
-from datetime import datetime, timedelta
-import math
-from pathlib import Path
 import sys
-from matplotlib.ticker import ScalarFormatter
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-import matplotlib.pyplot as plt
 from matplotlib import rc
+from matplotlib.ticker import ScalarFormatter
 
 sns.set_theme("paper", rc={"lines.linewidth": 0.5, "axes.facecolor": "0.95"})
 sns.set_palette('colorblind')
@@ -145,7 +145,7 @@ def main():
     for model in models:
         df_model = df[df["model"] == model]
         tools_found = set(df_model["tool"].values.tolist())
-        order = [SHORT_TOOL_NAMES.get(t, t) for t in tools_sorted if t in tools_found]
+        order = [SHORT_TOOL_NAMES.get(t, t) for t in tools_sorted if t in tools_found]  # noqa: E501
 
         for t in tools_found:
             if t not in tools_sorted:
@@ -154,71 +154,37 @@ def main():
             if num_traces < 1000:
                 print(model, t, num_traces)
 
-        df_model["tool"] = df_model["tool"].apply(lambda t: SHORT_TOOL_NAMES.get(t, t))
+        df_model["tool"] = df_model["tool"].apply(lambda t: SHORT_TOOL_NAMES.get(t, t))  # noqa: E501
 
         plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=1))
         ax = sns.violinplot(
             data=df_model, x="tool", y="time", hue="Trace Length",
             palette="colorblind",
-            # size=1, edgecolor="gray",
             log_scale=True,
             fill=False,
-            # dodge=True, #alpha=.8,
             linewidth=0.4,
-            # width=0.6, 
-            # showfliers=True,
-            # fliersize=1.2,
             split=True, inner="quartile",
             density_norm='width',
             order=order, hue_order=[short, long])
 
         [ax.axvline(x + .5, color='w', linewidth=0.8) for x in ax.get_xticks()]
 
-        # ax.set_ylabel("Time (s)", fontsize=AXIS_LABEL_SIZE) 
-        # ax.set_xlabel("Tool", fontsize=AXIS_LABEL_SIZE)
         ax.set_xlabel(None)
         ax.set_ylabel(None)
         ax.tick_params(axis='both', labelsize=TICK_LABEL_SIZE)
-        # ax.yaxis.set_major_formatter(ScalarFormatter())
-        # ax.set_title(model, fontsize=20)
-        # ax.set_xticks(ax.get_xticks())
-        # ax.set_xticklabels(ax.get_xticklabels(), fontsize=TICK_LABEL_SIZE)
-        # ax.set_yticks(ax.get_yticks())
-        # ax.set_yticklabels(ax.get_yticklabels(), fontsize=TICK_LABEL_SIZE)
-        # ax.legend(title="Trace Length",
-        #           title_fontsize=AXIS_LABEL_SIZE,
-        #           fontsize=TICK_LABEL_SIZE)
 
-        handles, labels = ax.get_legend_handles_labels()
         ax.get_legend().remove()
         ymin, ymax = ax.get_ylim()
-        # ymin = (ymin + df_model['time'].min()) / 2
-        # ymax = (ymax + df_model['time'].max()) / 2
         ymin = 1e-1 if "yeast" in model.lower() else ymin
         ymin = 1e-6 if "faure" in model.lower() else ymin
         ymin = 2e-5 if "merge" in model.lower() else ymin
         ymin = 1e-6 if "tournier" in model.lower() else ymin
-        
+
         ymax = 10 if "tournier" in model.lower() else ymax
         ymax = 30 if "merge" in model.lower() else ymax
 
         ax.set_ylim(ymin, ymax)
-
-        # lower_bound = df_model['time'].min()
-        # upper_bound = df_model['time'].max()
-        # print(lower_bound, upper_bound)
-        # ax.set_ylim(10e-6, upper_bound)
-        # plt.tight_layout(pad=0.1, h_pad=0)
         plt.savefig(DIR / f"{model}.pdf", bbox_inches="tight")
-
-        # if model == models[0]:
-        #     # save legend to a separate file
-        #     plt.figure(figsize=set_size(100, fraction=0.9, ratio=0.3))
-        #     plt.legend(handles, labels, title="Trace Length",
-        #                title_fontsize=18,
-        #                fontsize=14)
-        #     plt.axis("off")
-        #     plt.savefig(DIR / "legend.pdf", bbox_inches="tight")
 
     steady_traces = len(df[df["steps"] < max_steps])
     max_length = df[df["steps"] < max_steps]["steps"].max()
@@ -235,7 +201,7 @@ def main():
                       hue_order=tools_sorted, multiple="stack",
                       bins=15, log_scale=True)
     plt.legend(title="Tool", loc="upper right",
-               labels=[SHORT_TOOL_NAMES.get(tool, tool) for tool in tools_sorted],
+               labels=[SHORT_TOOL_NAMES.get(tool, tool) for tool in tools_sorted],  # noqa: E501
                ncol=2)
 
     ax.set_ylabel("Trace Length", fontsize=AXIS_LABEL_SIZE-2)
@@ -248,43 +214,5 @@ def main():
     fmt.set_scientific(True)
     fmt.set_powerlimits((0, 0))
     ax.xaxis.set_major_formatter(fmt)
-
-    # ax.set_yticklabels([y for _, y in new_yticks], fontsize=10)
-
-    # ax.get_legend().set_title("Tool")
-    # # put legend on 2 columns
-    # # ax.legend(loc="upper right", ncol=2)
-    # ax.get_legend().get_title().set_fontsize(10)
-    # for text in ax.get_legend().get_texts():
-    #     text.set_fontsize(8)
-    # # ax.legend(*ax.get_legend_handles_labels())
-
     ax.set_ylim(1, 1_700)
-    # plt.tight_layout(pad=0.1)
-
-    # hatches = [None, "////", "\\\\", "....", "++++", "----", "xxxx"]
-
-    # for container, hatch, handle in zip(ax.containers, hatches, ax.get_legend().legend_handles[::-1]):
-    #     if hatch is None:
-    #         continue
-    #     # update the hatching in the legend handle
-    #     handle.set_hatch(hatch)
-    #     handle.set_hatch_linewidth(0.3)
-    #     # iterate through each rectangle in the container
-    #     for rectangle in container:
-    #         # set the rectangle hatch
-    #         rectangle.set_hatch(hatch)
-    #         rectangle.set_hatch_linewidth(0.3)
-
     plt.savefig(DIR / "trace-hist.pdf", bbox_inches="tight")
-    # plt.show()
-
-    # print(df_model)
-    # df_model_tool = df_model[df_model["tool"] == tool]
-    # if len(df_model_tool) == 0:
-    #     continue
-    # ax = sns.scatterplot(
-    #     data=df_model_tool, x="steps", y="time", **kwargs)
-    # kwargs["ax"] = ax
-    # ax = sns.regplot(
-    #     data=df_model_tool, x="steps", y="time", **kwargs)
