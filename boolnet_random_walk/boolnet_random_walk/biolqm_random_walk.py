@@ -1,3 +1,4 @@
+from importlib import resources
 import os
 import sys
 from random import choice
@@ -12,8 +13,11 @@ DIR = Path(__file__).parent.parent.parent
 
 def main():
     fname, bound = parse_args()
+
+    jars = resources.files("boolnet_random_walk").joinpath("jars", "biolqm").glob("*.jar")  # noqa: E501
+    jar = next(str(j) for j in jars)
     base_cmd = [
-        "java", "-jar", str(DIR / "scripts/bioLQM-0.8-SNAPSHOT.jar"), fname,
+        "java", "-jar", jar, fname,
         "-r", "random", "-m"]
     # Hack to find size of state vector
     out = check_output([*base_cmd, "0"]).decode().splitlines()[-1]
