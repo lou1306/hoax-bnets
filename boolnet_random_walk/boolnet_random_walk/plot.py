@@ -16,7 +16,9 @@ rc("font", family="serif", size=24)
 AXIS_LABEL_SIZE = 12
 TICK_LABEL_SIZE = 10
 
-DIR = Path(__file__).parent.parent.parent / "fig"
+DIR = Path(__file__).parent.parent.parent / "results" / "fig"
+if not DIR.exists():
+    DIR.mkdir(parents=True, exist_ok=True)
 
 
 def parse_timedelta(s: str) -> float:
