@@ -1,0 +1,43 @@
+#!/bin/bash
+
+## CONFIGURATION #############################################################
+RUNS=$1         # Number of simultion per tool per model
+LENGTH=10000    # Max number of steps in each simulation
+##############################################################################
+# Please do not change below this line
+##############################################################################
+if [ -z "$RUNS" ]; then
+    RUNS=1000
+fi
+
+# Models to simulate
+BNETS=$(find benchmarks -name "*.bnet")
+TOOLS='aeon biolqm pbn rbn'
+HOAX_SCRIPTS='scripts/hoax.sh scripts/hoax-old.sh'
+
+trap ctrl_c INT
+
+function ctrl_c() {
+    echo "[Ctrl + C]"
+    exit 130
+}
+
+$(cd boolnet_random_walk && uv lock &> /dev/null && uv sync &> /dev/null)
+
+source boolnet_random_walk/.venv/bin/activate
+for bnet in $BNETS; do
+    for run in $(seq 1 $RUNS); do
+        echo "Running assa on ${bnet/.bnet/.pbn} ($run/$RUNS)"
+        uv run assa ${bnet/.bnet/.pbn} $LENGTH > /dev/null
+        for tool in $TOOLS; do
+            echo "Running $tool on $bnet ($run/$RUNS)"
+            uv run $tool $bnet $LENGTH > /dev/null
+        done
+        for script in $HOAX_SCRIPTS; do
+            echo "Running $script on $bnet ($run/$RUNS)"
+            bash $script $bnet $LENGTH > /dev/null
+        done
+    done
+    echo "Running hoax_cache on $bnet ($run/$RUNS)"
+    uv run hoax_cache $bnet $LENGTH $RUNS > /dev/null
+done
