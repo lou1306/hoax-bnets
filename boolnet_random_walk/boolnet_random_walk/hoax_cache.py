@@ -19,8 +19,9 @@ def main():
         automaton = LazyAutomaton.from_bnet(fname)
         conf = Configuration.factory(Path(conf_file.name), [automaton])
         run = conf.runner
-    for i in range(1_000):
-        print(f">>Simulation #{i}")
+    runs = int(sys.argv[3]) if len(sys.argv) > 3 else 1_000
+    for i in range(runs):
+        print(f">>Simulation #{i+1}")
         tic = datetime.now()
         try:
             run.init()

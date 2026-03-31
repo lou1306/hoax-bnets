@@ -19,7 +19,7 @@ def printout(tool: str, fname: Path, steps: int, time: datetime.timedelta):
 def parse_args():
     if "--help" in sys.argv or "-h" in sys.argv:
         usage()
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3:
         usage(1)
     try:
         bound = int(sys.argv[2])
