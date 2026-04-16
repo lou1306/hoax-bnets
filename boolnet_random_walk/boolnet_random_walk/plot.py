@@ -155,7 +155,6 @@ def main():
                 print(model, t, num_traces)
 
         df_model["tool"] = df_model["tool"].apply(lambda t: SHORT_TOOL_NAMES.get(t, t))  # noqa: E501
-
         plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=1))
         ax = sns.violinplot(
             data=df_model, x="tool", y="time", hue="Trace Length",
@@ -168,23 +167,46 @@ def main():
             order=order, hue_order=[short, long])
 
         [ax.axvline(x + .5, color='w', linewidth=0.8) for x in ax.get_xticks()]
-
         ax.set_xlabel(None)
         ax.set_ylabel(None)
         ax.tick_params(axis='both', labelsize=TICK_LABEL_SIZE)
-
         ax.get_legend().remove()
         ymin, ymax = ax.get_ylim()
         ymin = 1e-1 if "yeast" in model.lower() else ymin
         ymin = 1e-6 if "faure" in model.lower() else ymin
         ymin = 2e-5 if "merge" in model.lower() else ymin
         ymin = 1e-6 if "tournier" in model.lower() else ymin
-
         ymax = 10 if "tournier" in model.lower() else ymax
         ymax = 30 if "merge" in model.lower() else ymax
 
         ax.set_ylim(ymin, ymax)
         plt.savefig(DIR / f"{model}.pdf", bbox_inches="tight")
+
+        plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=2))
+        ax = sns.violinplot(
+            data=df_model, x="tool", y="time", hue="Trace Length",
+            palette="colorblind",
+            log_scale=True,
+            fill=False,
+            linewidth=0.7,
+            split=True, inner="quartile",
+            density_norm='width',
+            order=order, hue_order=[short, long])
+
+        # [ax.axvline(x + .5, color='w', linewidth=0.8) for x in ax.get_xticks()]
+        ax.set_xlabel("Tool")
+        ax.set_ylabel("Time (s)")
+        ax.tick_params(axis='both', labelsize=TICK_LABEL_SIZE)
+        # ymin, ymax = ax.get_ylim()
+        # ymin = 1e-1 if "yeast" in model.lower() else ymin
+        # ymin = 1e-6 if "faure" in model.lower() else ymin
+        # ymin = 2e-5 if "merge" in model.lower() else ymin
+        # ymin = 1e-6 if "tournier" in model.lower() else ymin
+        # ymax = 10 if "tournier" in model.lower() else ymax
+        # ymax = 30 if "merge" in model.lower() else ymax
+
+        # ax.set_ylim(ymin, ymax)
+        plt.savefig(DIR / f"{model}-apx.pdf", bbox_inches="tight")
 
     steady_traces = len(df[df["steps"] < max_steps])
     max_length = df[df["steps"] < max_steps]["steps"].max()
