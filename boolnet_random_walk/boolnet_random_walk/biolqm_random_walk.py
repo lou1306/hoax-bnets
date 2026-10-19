@@ -5,11 +5,12 @@ from datetime import datetime
 from pathlib import Path
 from subprocess import Popen, check_output, PIPE
 
-from .util import parse_args
+from .util import parse_args, seed_from_env
 
 
 def main():
     fname, bound = parse_args()
+    seed_from_env()
     base_cmd = [
         "java", "-jar", "../scripts/bioLQM-0.6.1.jar", fname,
         "-r", "random", "-m"]

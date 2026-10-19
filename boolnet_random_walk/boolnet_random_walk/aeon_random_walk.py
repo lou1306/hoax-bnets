@@ -4,11 +4,12 @@ from random import choice
 import sys
 from biodivine_aeon import BooleanNetwork, AsynchronousGraph
 
-from .util import parse_args
+from .util import parse_args, seed_from_env
 
 
 def main():
     fname, bound = parse_args()
+    seed_from_env()
 
     tic = datetime.now()
     bn = BooleanNetwork.from_file(fname)
@@ -16,11 +17,10 @@ def main():
 
     s = {name: choice([True, False]) for name in sorted_names}
     graph = AsynchronousGraph(bn)
-    space = graph.mk_subspace(s)
     for x in range(1, bound+1):
         sys.stdout.write("".join("1" if s[x] else "0" for x in sorted_names))
         sys.stdout.write("\n")
-        space = graph.post(space)
+        space = graph.post(graph.mk_subspace(s))
         if space.is_empty():
             print("Reached a deadlock state.", file=sys.stderr)
             break

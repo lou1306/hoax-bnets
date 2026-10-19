@@ -1,0 +1,48 @@
+"""Random walk over a Boolean network using hoax's BN backend.
+
+Same CLI/output shape as the other ``*_random_walk.py`` walkers in this
+package: ``python -m boolnet_random_walk.hoax_random_walk <network.bnet>
+<bound>``.  States are printed as bit strings in sorted-variable order and a
+``hoax,<network>,<steps>,<elapsed>`` summary is printed to stderr.
+
+Environment variables:
+  HOAX_SEED    PRNG seed (default 333444, matching scripts/hoax-random.toml)
+"""
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from hoax.bnet import parse_bnet_file
+from hoax.bnet_runner import BnetRunner, format_state
+from hoax.drivers import RandomDriver
+from hoax.util import PRG_SEED
+
+from .util import parse_args
+
+
+def main():
+    fname, bound = parse_args()
+    seed = int(os.environ.get("HOAX_SEED", 333444))
+    PRG_SEED(seed)
+
+    tic = datetime.now()
+    net = parse_bnet_file(fname)
+    runner = BnetRunner(net, RandomDriver(list(net.names)))
+    runner.init()
+
+    x = 0
+    for x in range(1, bound + 1):
+        sys.stdout.write(format_state(net, runner.state) + "\n")
+        if runner.is_steady(runner.state):
+            print("Reached a steady state.", file=sys.stderr)
+            break
+        runner.step()
+    else:
+        print("Bound reached.", file=sys.stderr)
+    toc = datetime.now()
+    print(f"hoax,{Path(fname).stem},{x},{toc - tic}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

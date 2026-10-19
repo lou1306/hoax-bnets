@@ -8,11 +8,12 @@ from pyboolnet.state_space import random_state
 from pyboolnet.state_transition_graphs import (successor_synchronous,
                                                random_successor_mixed, successors_asynchronous)
 
-from .util import parse_args
+from .util import parse_args, seed_from_env
 
 
 def main():
     fname, bound = parse_args()
+    seed_from_env()
 
     tic = datetime.now()
     primes = bnet2primes(fname)
