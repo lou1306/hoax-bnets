@@ -1,0 +1,79 @@
+type=synchronous
+n=12
+perturbation=0
+nodeNames
+A20a
+C3a
+C8a
+CARP
+FLIP
+IAP
+IKKa
+IkB
+NFkB
+NFkBnuc
+T2
+TNF
+endNodeNames
+node TNF
+0.5 :    (TNF)
+0.5 :   TNF
+endNode
+node A20a
+0.5 :    ((NFkBnuc)&(TNF))
+0.5 :   A20a
+endNode
+node C3a
+0.5 :    ((C8a)&(!(IAP)))
+0.5 :   C3a
+endNode
+node C8a
+0.5 :    (((C3a)&(!(CARP)))|((T2)&(!(CARP))))
+0.5 :   C8a
+endNode
+node CARP
+0.5 :    (((NFkB)&(!(TNF)))|((NFkBnuc)&(!(C3a)))|((!(C3a))&(!(TNF))))
+0.5 :   CARP
+endNode
+node FLIP
+0.5 :    (NFkBnuc)
+0.5 :   FLIP
+endNode
+node IAP
+0.5 :    (((NFkBnuc)&(!(C3a)))|((NFkBnuc)&(!(TNF)))|((!(C3a))&(!(TNF))))
+0.5 :   IAP
+endNode
+node IKKa
+0.5 :    ((TNF)&(!(A20a))&(!(C3a)))
+0.5 :   IKKa
+endNode
+node IkB
+0.5 :    (((NFkBnuc)&(!(IKKa)))|((NFkBnuc)&(!(TNF)))|((!(IKKa))&(!(TNF))))
+0.5 :   IkB
+endNode
+node NFkB
+0.5 :    (!(IkB))
+0.5 :   NFkB
+endNode
+node NFkBnuc
+0.5 :    ((NFkB)&(!(IkB)))
+0.5 :   NFkBnuc
+endNode
+node T2
+0.5 :    ((TNF)&(!(FLIP)))
+0.5 :   T2
+endNode
+npNode
+A20a
+C3a
+C8a
+CARP
+FLIP
+IAP
+IKKa
+IkB
+NFkB
+NFkBnuc
+T2
+TNF
+endNpNode

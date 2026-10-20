@@ -2,6 +2,7 @@
 name = "Random hoax config"
 version = 1
 default-driver = "flip"
+seed = 333444
 
 [[log]]
 level = "info"
@@ -10,4 +11,4 @@ level = "info"
 # what to do in case of nondeterminism ("random", "user" or "first")
 nondet = "random"
 # Optional simulation bound (if not set, stop with Ctrl-C)
-bound = 100000
+bound = 1

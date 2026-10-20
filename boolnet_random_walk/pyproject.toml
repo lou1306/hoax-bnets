@@ -6,25 +6,34 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "biodivine-aeon>=1.3.5",
+    "bnet2hoa>=0.3.1",
     "fastrand>=3.0.8",
     "hoax-hoa-executor",
     "maboss>=0.8.12",
     "pyboolnet>=3.0.16",
+    "seaborn>=0.13.2",
 ]
 
 [project.scripts]
 pbn = "boolnet_random_walk.pyboolnet_mixed:main"
 pbn-async = "boolnet_random_walk.pyboolnet_random_walk:main"
+rbn = "boolnet_random_walk.boolnet_random_walk:main"
 aeon = "boolnet_random_walk.aeon_random_walk:main"
+assa = "boolnet_random_walk.assa_random_walk:main"
 pymaboss = "boolnet_random_walk.maboss_random_walk:main"
 biolqm = "boolnet_random_walk.biolqm_random_walk:main"
 hoaxbn = "boolnet_random_walk.hoax_random_walk:main"
+plot_data = "boolnet_random_walk.plot:main"
+bnet_stats = "boolnet_random_walk.bnet_stats:main"
+hoax_cache = "boolnet_random_walk.hoax_cache:main"
+bnet2pbn = "boolnet_random_walk.bnet2pbn:main"
 
 [tool.uv]
 package = true
 
 [tool.uv.sources]
 hoax-hoa-executor = { git = "https://github.com/lou1306/hoax", branch = "sympy" }
+bnet2hoa = { git = "https://github.com/lou1306/bnet2hoa.git", branch = "master" }
 
 [dependency-groups]
 dev = [

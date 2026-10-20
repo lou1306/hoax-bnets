@@ -2,11 +2,14 @@
 
 Same CLI/output shape as the other ``*_random_walk.py`` walkers in this
 package: ``python -m boolnet_random_walk.hoax_random_walk <network.bnet>
-<bound>``.  States are printed as bit strings in sorted-variable order and a
-``hoax,<network>,<steps>,<elapsed>`` summary is printed to stderr.
+<bound>``. States are printed as bit strings in sorted-variable order and a
+``hoaxbn,<network>,<steps>,<elapsed>`` summary is printed to stderr.
 
 Environment variables:
   HOAX_SEED    PRNG seed (default 333444, matching scripts/hoax-random.toml)
+
+Requires the ``bnets`` branch of hoax (``hoax.bnet``), not the pinned
+``sympy`` revision used by the rest of the replication package.
 """
 import os
 import sys
@@ -18,7 +21,7 @@ from hoax.bnet_runner import BnetRunner, format_state
 from hoax.drivers import RandomDriver
 from hoax.util import PRG_SEED
 
-from .util import parse_args
+from .util import parse_args, printout
 
 
 def main():
@@ -35,13 +38,13 @@ def main():
     for x in range(1, bound + 1):
         sys.stdout.write(format_state(net, runner.state) + "\n")
         if runner.is_steady(runner.state):
-            print("Reached a steady state.", file=sys.stderr)
+            print("Reached a steady state.")
             break
         runner.step()
     else:
-        print("Bound reached.", file=sys.stderr)
+        print("Bound reached.")
     toc = datetime.now()
-    print(f"hoax,{Path(fname).stem},{x},{toc - tic}", file=sys.stderr)
+    printout("hoaxbn", Path(fname), x, toc - tic)
 
 
 if __name__ == "__main__":

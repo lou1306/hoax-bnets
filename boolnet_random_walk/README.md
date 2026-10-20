@@ -1,38 +1,48 @@
 # boolnet_random_walk
 
-Random-walk drivers for Boolean networks, used to compare hoax against other
-simulators on the same `.bnet` inputs.
+Random-walk drivers for Boolean networks. Each command takes
+`<network.bnet> <bound>`, prints one state per line to stdout, and a
+`<tool>,<network>,<steps>,<elapsed>` summary to stderr. `model.bnet`
+benchmarks are reported under their directory name.
 
-## Walkers
+## Comparison walkers
 
-| command | simulator | update rule |
-| --- | --- | --- |
-| `hoaxbn` | hoax (`hoax.bnet`) | generalized asynchronous (independent coin per changeable variable, stuttering allowed) |
-| `aeon` | AEON | asynchronous (one changeable variable per step) |
-| `biolqm` | BioLQM | asynchronous (one changeable variable per step) |
-| `pbn` | PyBoolNet | mixed (uniformly random non-empty subset of changeable variables) |
-| `pbn-async` | PyBoolNet | asynchronous (one changeable variable per step) |
-| `pymaboss` | MaBoSS | not a walk-style driver |
+| command | simulator | update rule | reported tool |
+| --- | --- | --- | --- |
+| `hoaxbn` | hoax, local `bnets` checkout | generalized asynchronous (independent coin per changeable variable, stuttering allowed) | `hoaxbn` |
+| `aeon` | AEON | asynchronous (one changeable variable per step) | `aeon` |
+| `biolqm` | BioLQM | asynchronous (one changeable variable per step) | `biolqm` |
+| `pbn` | PyBoolNet | mixed (uniformly random non-empty subset of changeable variables) | `pyboolnet` |
+| `pbn-async` | PyBoolNet | asynchronous (one changeable variable per step) | `pyboolnet-async` |
 
-All walkers take `<network.bnet> <bound>` and print one state per line to
-stdout, plus a `<tool>,<network>,<steps>,<elapsed>` summary to stderr. States
-are bit strings; the bit order is simulator-specific, so compare
-permutation-invariant quantities (flip counts, reached attractor type, ...)
-rather than raw strings.
+The remaining commands (`rbn`, `assa`, `hoax`, `hoax-old`, `hoax_cache`,
+`pymaboss`) are the replication-package drivers; see the root README.
+
+States are bit strings in simulator-specific order, so compare
+permutation-invariant quantities rather than raw strings.
 
 ## Reproducibility
 
-`aeon`, `biolqm`, `pbn` and `pbn-async` honour `WALK_SEED`; hoax uses
+`WALK_SEED` seeds `aeon`, `biolqm`, `pbn` and `pbn-async`; `hoaxbn` uses
 `HOAX_SEED` (default `333444`). BioLQM's Java random walk itself is unseeded,
 so only its initial state is reproducible.
 
 ## Local hoax checkout
 
-The dependency is pinned to a git revision. To run against a local checkout
-instead (without touching `pyproject.toml`):
+`hoaxbn` needs the `bnets` branch of hoax (`hoax.bnet`); the pinned `sympy`
+revision used by the rest of the package does not have it. To run against a
+local checkout without touching `pyproject.toml`:
 
 ```sh
 uv pip install --python .venv/bin/python --no-deps -e /path/to/hoax
 ```
 
-Note that a later `uv sync` restores the pinned revision.
+A later `uv sync` restores the pinned revision. To include the new walker in
+the batch script:
+
+```sh
+HOAX_BN=1 ./run-experiments.sh 1 2> results/data.csv
+```
+
+Without `HOAX_BN`, the script runs only the tools available with the pinned
+revision.

@@ -2,13 +2,12 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import fastrand
 from pyboolnet.file_exchange import bnet2primes
 from pyboolnet.state_space import random_state
-from pyboolnet.state_transition_graphs import (successor_synchronous,
-                                               random_successor_mixed, successors_asynchronous)
+from pyboolnet.state_transition_graphs import (random_successor_mixed,
+                                               successor_synchronous)
 
-from .util import parse_args, seed_from_env
+from .util import parse_args, printout, seed_from_env
 
 
 def main():
@@ -23,13 +22,14 @@ def main():
             sys.stdout.write(str(v))
         sys.stdout.write("\n")
         if successor_synchronous(primes, s) == s:
-            print("Reached a steady state.", file=sys.stderr)
+            print("Reached a steady state.")
             break
         s = random_successor_mixed(primes, s)
     else:
-        print("Bound reached.", file=sys.stderr)
+        print("Bound reached.")
     toc = datetime.now()
-    print(f"boolnet,{Path(fname).stem},{x},{toc - tic}", file=sys.stderr)
+    printout("pyboolnet", Path(fname), x, toc - tic)
+
 
 if __name__ == "__main__":
     main()

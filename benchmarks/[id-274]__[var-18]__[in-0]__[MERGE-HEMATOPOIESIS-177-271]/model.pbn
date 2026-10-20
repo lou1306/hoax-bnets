@@ -1,0 +1,115 @@
+type=synchronous
+n=18
+perturbation=0
+nodeNames
+v_CBFA2T3
+v_CEBPA
+v_EGR1
+v_EGR2
+v_ERG
+v_FLI1
+v_GATA1
+v_GATA2
+v_GFI1
+v_HHEX
+v_JUN
+v_KLF1
+v_NAB1
+v_RUNX1
+v_SMAD6
+v_SPI1
+v_TAL1
+v_ZFPM1
+endNodeNames
+node v_CBFA2T3
+0.5 :    ((v_GATA2)&(v_TAL1))
+0.5 :   v_CBFA2T3
+endNode
+node v_CEBPA
+0.5 :    (((v_CEBPA)&(!(v_GATA1)))|((v_CEBPA)&(v_GATA1)&(!(v_TAL1)))|((v_CEBPA)&(v_GATA1)&(v_TAL1)&(!(v_ZFPM1))))
+0.5 :   v_CEBPA
+endNode
+node v_EGR1
+0.5 :    ((v_JUN)&(v_SPI1)&(!(v_GFI1)))
+0.5 :   v_EGR1
+endNode
+node v_EGR2
+0.5 :    ((v_JUN)&(v_SPI1)&(!(v_GFI1)))
+0.5 :   v_EGR2
+endNode
+node v_ERG
+0.5 :    (((v_ERG)&(!(v_CBFA2T3)))|((v_CBFA2T3)&(v_ERG)&(!(v_TAL1)))|((v_FLI1)&(!(v_CBFA2T3))&(!(v_ERG)))|((v_CBFA2T3)&(v_FLI1)&(!(v_ERG))&(!(v_TAL1)))|((v_GATA2)&(!(v_CBFA2T3))&(!(v_ERG))&(!(v_FLI1)))|((v_CBFA2T3)&(v_GATA2)&(!(v_ERG))&(!(v_FLI1))&(!(v_TAL1)))|((v_RUNX1)&(!(v_CBFA2T3))&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA2)))|((v_CBFA2T3)&(v_RUNX1)&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA2))&(!(v_TAL1))))
+0.5 :   v_ERG
+endNode
+node v_FLI1
+0.5 :    (((v_ERG)&(!(v_GATA1))&(!(v_KLF1)))|((v_FLI1)&(!(v_ERG))&(!(v_GATA1))&(!(v_KLF1)))|((v_GATA2)&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA1))&(!(v_KLF1))))
+0.5 :   v_FLI1
+endNode
+node v_GATA1
+0.5 :    (((v_FLI1)&(!(v_SPI1)))|((v_GATA1)&(!(v_FLI1))&(!(v_SPI1)))|((v_GATA2)&(!(v_FLI1))&(!(v_GATA1))&(!(v_SPI1))))
+0.5 :   v_GATA1
+endNode
+node v_GATA2
+0.5 :    (((v_ERG)&(!(v_GATA1))&(!(v_GATA2))&(!(v_HHEX))&(!(v_SPI1))&(!(v_ZFPM1)))|((v_FLI1)&(!(v_ERG))&(!(v_GATA1))&(!(v_GATA2))&(!(v_HHEX))&(!(v_SPI1))&(!(v_ZFPM1)))|((v_TAL1)&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA1))&(!(v_GATA2))&(!(v_HHEX))&(!(v_SPI1))&(!(v_ZFPM1))))
+0.5 :   v_GATA2
+endNode
+node v_GFI1
+0.5 :    ((v_CEBPA)&(!(v_EGR1))&(!(v_EGR2))&(!(v_NAB1)))
+0.5 :   v_GFI1
+endNode
+node v_HHEX
+0.5 :    ((v_ERG)|((v_FLI1)&(!(v_ERG)))|((v_GATA2)&(v_TAL1)&(!(v_ERG))&(!(v_FLI1))))
+0.5 :   v_HHEX
+endNode
+node v_JUN
+0.5 :    ((v_SPI1)&(!(v_GFI1)))
+0.5 :   v_JUN
+endNode
+node v_KLF1
+0.5 :    ((v_GATA1)&(!(v_FLI1)))
+0.5 :   v_KLF1
+endNode
+node v_NAB1
+0.5 :    ((v_JUN)&(v_SPI1)&(!(v_GFI1)))
+0.5 :   v_NAB1
+endNode
+node v_RUNX1
+0.5 :    (((v_ERG)&(!(v_RUNX1)))|((v_ERG)&(v_RUNX1)&(!(v_SMAD6)))|((v_FLI1)&(!(v_ERG))&(!(v_RUNX1)))|((v_FLI1)&(v_RUNX1)&(!(v_ERG))&(!(v_SMAD6)))|((v_GATA2)&(v_RUNX1)&(!(v_ERG))&(!(v_FLI1))&(!(v_SMAD6)))|((v_GATA2)&(v_SPI1)&(!(v_ERG))&(!(v_FLI1))&(!(v_RUNX1)))|((v_RUNX1)&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA2))&(!(v_SMAD6)))|((v_SPI1)&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA2))&(!(v_RUNX1)))|((v_GATA2)&(v_TAL1)&(!(v_ERG))&(!(v_FLI1))&(!(v_RUNX1))&(!(v_SPI1))))
+0.5 :   v_RUNX1
+endNode
+node v_SMAD6
+0.5 :    ((v_ERG)|((v_FLI1)&(!(v_ERG)))|((v_GATA2)&(v_TAL1)&(!(v_ERG))&(!(v_FLI1))))
+0.5 :   v_SMAD6
+endNode
+node v_SPI1
+0.5 :    (((v_CEBPA)&(!(v_GATA1))&(!(v_GATA2))&(!(v_SPI1)))|((v_FLI1)&(!(v_CEBPA))&(!(v_GATA1))&(!(v_GATA2))&(!(v_SPI1)))|((v_RUNX1)&(!(v_CEBPA))&(!(v_FLI1))&(!(v_GATA1))&(!(v_GATA2))&(!(v_SPI1))))
+0.5 :   v_SPI1
+endNode
+node v_TAL1
+0.5 :    (((v_ERG)&(!(v_SPI1)))|((v_FLI1)&(!(v_ERG))&(!(v_SPI1)))|((v_GATA1)&(!(v_ERG))&(!(v_FLI1))&(!(v_SPI1)))|((v_GATA2)&(v_TAL1)&(!(v_ERG))&(!(v_FLI1))&(!(v_GATA1))&(!(v_SPI1))))
+0.5 :   v_TAL1
+endNode
+node v_ZFPM1
+0.5 :    ((v_GATA1)|((v_GATA2)&(v_TAL1)&(!(v_GATA1))))
+0.5 :   v_ZFPM1
+endNode
+npNode
+v_CBFA2T3
+v_CEBPA
+v_EGR1
+v_EGR2
+v_ERG
+v_FLI1
+v_GATA1
+v_GATA2
+v_GFI1
+v_HHEX
+v_JUN
+v_KLF1
+v_NAB1
+v_RUNX1
+v_SMAD6
+v_SPI1
+v_TAL1
+v_ZFPM1
+endNpNode
