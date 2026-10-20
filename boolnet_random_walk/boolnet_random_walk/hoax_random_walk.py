@@ -6,7 +6,7 @@ package: ``python -m boolnet_random_walk.hoax_random_walk <network.bnet>
 ``hoaxbn,<network>,<steps>,<elapsed>`` summary is printed to stderr.
 
 Environment variables:
-  HOAX_SEED    PRNG seed (default 333444, matching scripts/hoax-random.toml)
+  HOAX_SEED    PRNG seed (default: a random per-process seed, like hoax)
 
 Requires the ``bnets`` branch of hoax (``hoax.bnet``), not the pinned
 ``sympy`` revision used by the rest of the replication package.
@@ -19,14 +19,14 @@ from pathlib import Path
 from hoax.bnet import parse_bnet_file
 from hoax.bnet_runner import BnetRunner, format_state
 from hoax.drivers import RandomDriver
-from hoax.util import PRG_SEED
+from hoax.util import PRG_DEFAULT_SEED, PRG_SEED
 
 from .util import parse_args, printout
 
 
 def main():
     fname, bound = parse_args()
-    seed = int(os.environ.get("HOAX_SEED", 333444))
+    seed = int(os.environ.get("HOAX_SEED", PRG_DEFAULT_SEED))
     PRG_SEED(seed)
 
     tic = datetime.now()

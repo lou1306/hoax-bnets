@@ -24,8 +24,8 @@ permutation-invariant quantities rather than raw strings.
 ## Reproducibility
 
 `WALK_SEED` seeds `aeon`, `biolqm`, `pbn` and `pbn-async`; `hoaxbn` uses
-`HOAX_SEED` (default `333444`). BioLQM's Java random walk itself is unseeded,
-so only its initial state is reproducible.
+`HOAX_SEED` (default: a random per-process seed, like the hoax CLI). BioLQM's
+Java random walk itself is unseeded, so only its initial state is reproducible.
 
 ## Local hoax checkout
 

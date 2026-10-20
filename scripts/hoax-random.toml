@@ -2,7 +2,6 @@
 name = "Random hoax config"
 version = 1
 default-driver = "flip"
-seed = 333444
 
 [[log]]
 level = "info"
