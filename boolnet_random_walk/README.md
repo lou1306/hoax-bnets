@@ -37,8 +37,10 @@ local checkout without touching `pyproject.toml`:
 uv pip install --python .venv/bin/python --no-deps -e /path/to/hoax
 ```
 
-A later `uv sync` restores the pinned revision. To include the new walker in
-the batch script:
+A later `uv sync` restores the pinned revision. While using the local
+checkout, prefix other `uv run` commands with `UV_NO_SYNC=1` so they do not
+restore it, e.g. `UV_NO_SYNC=1 uv run plot_data ../results/*.csv`. To include
+the new walker in the batch script:
 
 ```sh
 HOAX_BN=1 TOOLS='aeon biolqm pbn rbn hoaxbn' ./run-experiments.sh 1 2> results/data.csv
