@@ -1,10 +1,50 @@
+import sys
 from datetime import datetime
 from pathlib import Path
-from random import choice
-import sys
+from random import choice, getrandbits
+
 from biodivine_aeon import BooleanNetwork, AsynchronousGraph
 
 from .util import parse_args, printout, seed_from_env
+
+
+def load_network(fname: str) -> BooleanNetwork:
+    """Load a network, freezing unregulated .bnet inputs as self-loops.
+
+    AEON treats variables that occur only on the right-hand side of a .bnet
+    file as free inputs.  A free input makes every post() subspace quantify
+    over all of its assignments, which can make the successor set enormous.
+    hoax's .bnet parser instead keeps such variables at their current value;
+    do the same here so the two walkers are comparable.
+    """
+    path = Path(fname)
+    if path.suffix.lower() != ".bnet":
+        return BooleanNetwork.from_file(fname)
+
+    text = path.read_text()
+    bn = BooleanNetwork.from_bnet(text)
+    inputs = [bn.get_variable_name(v) for v in bn.inputs()]
+    if not inputs:
+        return bn
+
+    defined = {
+        line.split(",", 1)[0].strip()
+        for line in text.splitlines()
+        if "," in line
+    }
+    to_freeze = [name for name in inputs if name not in defined]
+    if not to_freeze:
+        return bn
+
+    # An explicit identity update keeps the input fixed while still letting
+    # AEON classify it as an input (identity inputs are inputs by definition).
+    text = (
+        text.rstrip()
+        + "\n"
+        + "\n".join(f"{name},{name}" for name in to_freeze)
+        + "\n"
+    )
+    return BooleanNetwork.from_bnet(text)
 
 
 def main():
@@ -12,7 +52,7 @@ def main():
     seed_from_env()
 
     tic = datetime.now()
-    bn = BooleanNetwork.from_file(fname)
+    bn = load_network(fname)
     sorted_names = sorted(bn.variable_names())
 
     s = {name: choice([True, False]) for name in sorted_names}
@@ -27,10 +67,17 @@ def main():
             print("Reached a deadlock state.")
             break
 
-        prova = list(space.items())
-        new_state = choice(prova)[1].to_named_dict()
+        # Sample instead of materialising the whole post subspace: models with
+        # inputs can have billions of successors.  Seed the sampler from the
+        # walk RNG so WALK_SEED still makes runs reproducible.
+        sample = next(
+            space.sample_items(
+                retained_variables=sorted_names,
+                seed=getrandbits(64),
+            )
+        )
+        new_state = sample[1].to_named_dict()
 
-        # new_state: dict = next(space.sample_items(retained_variables=sorted_names))[1].to_named_dict()
         if space.is_singleton() and new_state == s:
             print("Reached a steady state.")
             break

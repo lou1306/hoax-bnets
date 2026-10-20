@@ -10,7 +10,7 @@ benchmarks are reported under their directory name.
 | command | simulator | update rule | reported tool |
 | --- | --- | --- | --- |
 | `hoaxbn` | hoax, local `bnets` checkout | generalized asynchronous (independent coin per changeable variable, stuttering allowed) | `hoaxbn` |
-| `aeon` | AEON | asynchronous (one changeable variable per step) | `aeon` |
+| `aeon` | AEON | asynchronous (one changeable variable per step; `.bnet` inputs frozen as self-loops) | `aeon` |
 | `biolqm` | BioLQM | asynchronous (one changeable variable per step) | `biolqm` |
 | `pbn` | PyBoolNet | mixed (uniformly random non-empty subset of changeable variables) | `pyboolnet` |
 | `pbn-async` | PyBoolNet | asynchronous (one changeable variable per step) | `pyboolnet-async` |
@@ -21,9 +21,16 @@ The remaining commands (`rbn`, `assa`, `hoax`, `hoax-old`, `hoax_cache`,
 States are bit strings in simulator-specific order, so compare
 permutation-invariant quantities rather than raw strings.
 
+AEON's `.bnet` loader otherwise treats variables that occur only on the
+right-hand side as free inputs; `post()` then quantifies over all input
+assignments, which can make the successor set huge. The walker gives those
+variables identity updates (matching `hoaxbn`) and samples successors with
+`sample_items` instead of materialising the whole post subspace.
+
 ## Reproducibility
 
-`WALK_SEED` seeds `aeon`, `biolqm`, `pbn` and `pbn-async`; `hoaxbn` uses
+`WALK_SEED` seeds `aeon` (including its successor sampler), `biolqm`, `pbn`
+and `pbn-async`; `hoaxbn` uses
 `HOAX_SEED` (default: a random per-process seed, like the hoax CLI). BioLQM's
 Java random walk itself is unseeded, so only its initial state is reproducible.
 
