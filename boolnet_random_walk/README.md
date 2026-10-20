@@ -25,7 +25,9 @@ AEON's `.bnet` loader otherwise treats variables that occur only on the
 right-hand side as free inputs; `post()` then quantifies over all input
 assignments, which can make the successor set huge. The walker gives those
 variables identity updates (matching `hoaxbn`) and samples successors with
-`sample_items` instead of materialising the whole post subspace.
+`sample_items` instead of materialising the whole post subspace. AEON's
+`post()` only contains changes, so a fixed point has an empty post and is
+reported as a steady state rather than a deadlock.
 
 ## Reproducibility
 

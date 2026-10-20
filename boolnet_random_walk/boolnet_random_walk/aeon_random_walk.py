@@ -64,7 +64,10 @@ def main():
         space = graph.post(space)
 
         if space.is_empty():
-            print("Reached a deadlock state.")
+            # AEON's asynchronous post only contains updates that change the
+            # state, so a fixed point has no outgoing edge.  In a total .bnet
+            # model this is a steady state, not a deadlock.
+            print("Reached a steady state.")
             break
 
         # Sample instead of materialising the whole post subspace: models with
