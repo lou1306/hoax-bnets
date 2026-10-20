@@ -29,13 +29,21 @@ function ctrl_c() {
     exit 130
 }
 
-$(cd boolnet_random_walk && uv lock &> /dev/null && uv sync &> /dev/null)
+if [ -z "$HOAX_BN" ]; then
+    $(cd boolnet_random_walk && uv lock &> /dev/null && uv sync &> /dev/null)
+fi
 
 source boolnet_random_walk/.venv/bin/activate
+# Keep the local editable hoax checkout used by hoaxbn.
+export UV_NO_SYNC=1
 for bnet in $BNETS; do
     for run in $(seq 1 $RUNS); do
-        echo "Running assa on ${bnet/.bnet/.pbn} ($run/$RUNS)"
-        uv run assa ${bnet/.bnet/.pbn} $LENGTH > /dev/null
+        if [ -f "${bnet/.bnet/.pbn}" ]; then
+            echo "Running assa on ${bnet/.bnet/.pbn} ($run/$RUNS)"
+            uv run assa ${bnet/.bnet/.pbn} $LENGTH > /dev/null
+        else
+            echo "Skipping assa (no ${bnet/.bnet/.pbn})"
+        fi
         for tool in $TOOLS; do
             echo "Running $tool on $bnet ($run/$RUNS)"
             uv run $tool $bnet $LENGTH > /dev/null

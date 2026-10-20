@@ -45,6 +45,7 @@ HOAX_BN=1 TOOLS='aeon biolqm pbn rbn hoaxbn' ./run-experiments.sh 1 2> results/d
 ```
 
 Without `HOAX_BN`, the script runs only the tools available with the pinned
-revision. With `HOAX_BN`, it skips the AllSAT hoax shell scripts and
-`hoax_cache`, which need the pinned `sympy` revision. Add `pbn-async` to
-`TOOLS` to include the asynchronous PyBoolNet walker as well.
+revision. With `HOAX_BN`, it skips `uv sync`, the AllSAT hoax shell scripts and
+`hoax_cache` (which need the pinned `sympy` revision), so the local editable
+checkout is kept. Add `pbn-async` to `TOOLS` to include the asynchronous
+PyBoolNet walker as well.
