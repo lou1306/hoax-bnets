@@ -41,8 +41,10 @@ A later `uv sync` restores the pinned revision. To include the new walker in
 the batch script:
 
 ```sh
-HOAX_BN=1 ./run-experiments.sh 1 2> results/data.csv
+HOAX_BN=1 TOOLS='aeon biolqm pbn rbn hoaxbn' ./run-experiments.sh 1 2> results/data.csv
 ```
 
 Without `HOAX_BN`, the script runs only the tools available with the pinned
-revision.
+revision. With `HOAX_BN`, it skips the AllSAT hoax shell scripts and
+`hoax_cache`, which need the pinned `sympy` revision. Add `pbn-async` to
+`TOOLS` to include the asynchronous PyBoolNet walker as well.

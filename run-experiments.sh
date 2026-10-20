@@ -14,10 +14,13 @@ fi
 BNETS=$(find benchmarks -name "*.bnet")
 TOOLS=${TOOLS:-'aeon biolqm pbn rbn'}
 # hoaxbn needs a local hoax checkout on the bnets branch; opt in explicitly.
+# The AllSAT hoax tools need the pinned sympy revision, so skip them then.
 if [ -n "$HOAX_BN" ]; then
     TOOLS="$TOOLS hoaxbn"
+    HOAX_SCRIPTS=''
+else
+    HOAX_SCRIPTS='scripts/hoax.sh scripts/hoax-old.sh'
 fi
-HOAX_SCRIPTS='scripts/hoax.sh scripts/hoax-old.sh'
 
 trap ctrl_c INT
 
@@ -42,6 +45,8 @@ for bnet in $BNETS; do
             bash $script $bnet $LENGTH > /dev/null
         done
     done
-    echo "Running hoax_cache on $bnet ($run/$RUNS)"
-    uv run hoax_cache $bnet $LENGTH $RUNS > /dev/null
+    if [ -z "$HOAX_BN" ]; then
+        echo "Running hoax_cache on $bnet ($run/$RUNS)"
+        uv run hoax_cache $bnet $LENGTH $RUNS > /dev/null
+    fi
 done
