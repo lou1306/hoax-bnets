@@ -71,6 +71,11 @@ For instance, to run four batches of 250 simulations (per tool) each:
 ./run-experiments.sh 250 2> results/data-4.csv
 ```
 
+For wall-clock performance measurements use `./run-wall-timing.sh`, which
+times complete child processes and separates fixed startup cost from the
+per-step cost; see `boolnet_random_walk/README.md` for the protocol and
+output format.
+
 ### Generating plots
 
 Assuming the data is in `<repository dir>/results`:
