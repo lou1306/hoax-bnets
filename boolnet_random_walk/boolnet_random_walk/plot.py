@@ -135,6 +135,7 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
     raw_tools = set(df["tool"].values.tolist())
     pretty_order = [PRETTY_TOOL_NAMES[t] for t in PRETTY_TOOL_NAMES
                     if t in raw_tools]
+    pretty_order += sorted(raw_tools - set(PRETTY_TOOL_NAMES))
     df["tool"] = df["tool"].apply(lambda t: PRETTY_TOOL_NAMES.get(t, t))
     all_df = df.copy()
     df = df[(df["status"] == "ok") & (df["hit_bound"] == True)].copy()  # noqa: E712,E501
