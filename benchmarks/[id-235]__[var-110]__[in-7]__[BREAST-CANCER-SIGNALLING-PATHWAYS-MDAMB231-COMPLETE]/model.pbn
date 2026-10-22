@@ -1,0 +1,681 @@
+type=synchronous
+n=117
+perturbation=0
+nodeNames
+v_ABL1
+v_ABL2
+v_AKT_i
+v_APC
+v_AXIN1
+v_BAD
+v_BAK1
+v_BAX
+v_BCL2
+v_BCLXL
+v_BID
+v_BIM
+v_CASP3
+v_CASP8
+v_CASP9
+v_CDKN2A
+v_CEBPB
+v_CREB1
+v_CTNNB1
+v_CYCLIN_D_c
+v_CYCS
+v_DC
+v_DLL_i
+v_DVL1
+v_E2F1
+v_EGF
+v_EGFR
+v_EIF4E
+v_ERK_i
+v_ES
+v_ESR1
+v_FADD
+v_FAS
+v_FASLG
+v_FOXO1
+v_FOXO3
+v_FZD3
+v_GATA3
+v_GRB2
+v_GRB7
+v_GSK3B
+v_HER2
+v_HER3
+v_HES1
+v_HEY1
+v_HRAS
+v_HSP90AA1
+v_IGF1
+v_IGF1R
+v_IL1B
+v_IL6
+v_IL6R
+v_IL8
+v_INS
+v_INSR
+v_IRS1
+v_IVEBP1
+v_JAK2
+v_JUN
+v_KMT2D
+v_KRT14
+v_LATS1
+v_LCK
+v_MAPK8
+v_MCL1
+v_MDM2
+v_MEK_i
+v_MTORC1_c
+v_MTORC2_c
+v_MYC
+v_MYOD1
+v_MYOG
+v_NCID
+v_NEDD4L
+v_NF1
+v_NF2
+v_NFKB1
+v_NOS3
+v_NOTCH1
+v_NRG1
+v_P21
+v_P53
+v_PAK1
+v_PAK2
+v_PAX7
+v_PDPK1
+v_PG
+v_PGR
+v_PI3K_c
+v_PIM
+v_PIP3
+v_PPARG
+v_PRB
+v_PRKAA2
+v_PRKACA
+v_PTEN
+v_RAC1
+v_RAF1
+v_RAS_i
+v_RELA
+v_RHEB
+v_RND1
+v_S6K1
+v_SGK1
+v_SOS1
+v_SRC
+v_STAT1
+v_STAT3
+v_STAT5
+v_STK11
+v_TCF4
+v_TEAD1
+v_TRADD
+v_TSC2
+v_TWIST1
+v_WNT1
+v_YAP1
+endNodeNames
+node v_ABL1
+0.5 :    ((v_GRB2)|(v_JUN)|(v_SRC))
+0.5 :   v_ABL1
+endNode
+node v_ABL2
+0.5 :    (v_ABL1)
+0.5 :   v_ABL2
+endNode
+node v_AKT_i
+0.5 :    ((v_EGFR)|(v_IGF1R)|(v_IRS1)|((v_PIP3)&((v_MTORC2_c)|(v_PDPK1))))
+0.5 :   v_AKT_i
+endNode
+node v_APC
+0.5 :    ((v_AXIN1)&(v_FOXO1))
+0.5 :   v_APC
+endNode
+node v_AXIN1
+0.5 :    ((v_GSK3B)|(!(v_DVL1))|((v_CREB1)&(v_JUN)))
+0.5 :   v_AXIN1
+endNode
+node v_BAD
+0.5 :    (!((v_AKT_i)&(v_ERK_i)&(v_PAK1)&(v_PIM)))
+0.5 :   v_BAD
+endNode
+node v_BAK1
+0.5 :    ((v_BID)|(v_BIM)|(v_P53)|(!((v_BCL2)&(v_MCL1))))
+0.5 :   v_BAK1
+endNode
+node v_BAX
+0.5 :    ((v_BID)|(v_BIM)|(v_P53)|(!((v_BCL2)&(v_MCL1))))
+0.5 :   v_BAX
+endNode
+node v_BCL2
+0.5 :    ((v_BCLXL)&(v_CREB1)&(v_ERK_i)&(!((v_BAD)|(v_BIM))))
+0.5 :   v_BCL2
+endNode
+node v_BCLXL
+0.5 :    ((v_BCL2)|(v_CREB1)|(!((v_BAD)&(v_BIM))))
+0.5 :   v_BCLXL
+endNode
+node v_BID
+0.5 :    ((v_CASP8)&(!(v_BCLXL)))
+0.5 :   v_BID
+endNode
+node v_BIM
+0.5 :    (((v_FOXO1)|(v_FOXO3))&(!((v_BCL2)|(v_BCLXL))))
+0.5 :   v_BIM
+endNode
+node v_CASP3
+0.5 :    (v_CASP9)
+0.5 :   v_CASP3
+endNode
+node v_CASP8
+0.5 :    ((v_FADD)|(!((v_ERK_i)&(v_SRC))))
+0.5 :   v_CASP8
+endNode
+node v_CASP9
+0.5 :    ((!((v_AKT_i)&(v_ERK_i)&(v_PRKACA)))&((v_CASP3)|((v_CASP8)&(v_CYCS))))
+0.5 :   v_CASP9
+endNode
+node v_CDKN2A
+0.5 :    (!(v_MYC))
+0.5 :   v_CDKN2A
+endNode
+node v_CEBPB
+0.5 :    ((v_ABL2)&(v_ESR1))
+0.5 :   v_CEBPB
+endNode
+node v_CREB1
+0.5 :    (v_AKT_i)
+0.5 :   v_CREB1
+endNode
+node v_CTNNB1
+0.5 :    ((v_RELA)|(v_WNT1)|(!(v_DC)))
+0.5 :   v_CTNNB1
+endNode
+node v_CYCLIN_D_c
+0.5 :    ((!((v_CDKN2A)|(v_GSK3B)|(v_P21)))&((v_MYC)|(v_STAT3)|(v_TCF4)|(v_TEAD1)))
+0.5 :   v_CYCLIN_D_c
+endNode
+node v_CYCS
+0.5 :    ((v_BAK1)&(v_BAX)&(v_P53))
+0.5 :   v_CYCS
+endNode
+node v_DC
+0.5 :    ((v_APC)&(v_GSK3B))
+0.5 :   v_DC
+endNode
+node v_DVL1
+0.5 :    ((v_FZD3)|(v_JUN))
+0.5 :   v_DVL1
+endNode
+node v_E2F1
+0.5 :    (!(v_PRB))
+0.5 :   v_E2F1
+endNode
+node v_EGFR
+0.5 :    ((v_EGF)|(!(v_MEK_i))|((v_HER2)&(v_HER3)))
+0.5 :   v_EGFR
+endNode
+node v_EIF4E
+0.5 :    (!(v_IVEBP1))
+0.5 :   v_EIF4E
+endNode
+node v_ERK_i
+0.5 :    (v_MEK_i)
+0.5 :   v_ERK_i
+endNode
+node v_ESR1
+0.5 :    ((v_AKT_i)&(v_ES)&(v_FOXO3)&(v_KMT2D)&(v_PGR))
+0.5 :   v_ESR1
+endNode
+node v_FADD
+0.5 :    ((v_FAS)|(v_JUN)|(v_TRADD))
+0.5 :   v_FADD
+endNode
+node v_FAS
+0.5 :    ((!(v_AKT_i))&((v_FASLG)|(v_P53)))
+0.5 :   v_FAS
+endNode
+node v_FASLG
+0.5 :    ((v_FASLG)&(v_FOXO3)&(v_P53))
+0.5 :   v_FASLG
+endNode
+node v_FOXO1
+0.5 :    ((v_ESR1)&(!((v_AKT_i)|(v_SGK1))))
+0.5 :   v_FOXO1
+endNode
+node v_FOXO3
+0.5 :    (!(v_AKT_i))
+0.5 :   v_FOXO3
+endNode
+node v_FZD3
+0.5 :    (v_WNT1)
+0.5 :   v_FZD3
+endNode
+node v_GATA3
+0.5 :    ((v_ESR1)&(!(v_STAT1)))
+0.5 :   v_GATA3
+endNode
+node v_GRB2
+0.5 :    ((v_EGFR)|((v_IRS1)&(v_SRC)))
+0.5 :   v_GRB2
+endNode
+node v_GRB7
+0.5 :    ((v_ESR1)&(v_INSR))
+0.5 :   v_GRB7
+endNode
+node v_GSK3B
+0.5 :    (!((v_AKT_i)|(v_ERK_i)))
+0.5 :   v_GSK3B
+endNode
+node v_HER2
+0.5 :    ((v_EGFR)&(v_HER3))
+0.5 :   v_HER2
+endNode
+node v_HER3
+0.5 :    ((v_HER2)&(v_NRG1))
+0.5 :   v_HER3
+endNode
+node v_HES1
+0.5 :    ((v_NCID)&(v_WNT1))
+0.5 :   v_HES1
+endNode
+node v_HEY1
+0.5 :    (v_NCID)
+0.5 :   v_HEY1
+endNode
+node v_HRAS
+0.5 :    ((v_PIP3)|(v_SOS1)|(!(v_NF1)))
+0.5 :   v_HRAS
+endNode
+node v_HSP90AA1
+0.5 :    ((v_STAT1)|(!(v_PDPK1)))
+0.5 :   v_HSP90AA1
+endNode
+node v_IGF1R
+0.5 :    ((v_ESR1)&(v_FOXO3)&(v_IGF1))
+0.5 :   v_IGF1R
+endNode
+node v_IL1B
+0.5 :    ((v_NOS3)&(v_RELA)&(v_STAT1))
+0.5 :   v_IL1B
+endNode
+node v_IL6
+0.5 :    ((v_IL1B)|(v_IL6))
+0.5 :   v_IL6
+endNode
+node v_IL6R
+0.5 :    ((v_ESR1)&(v_IL6))
+0.5 :   v_IL6R
+endNode
+node v_IL8
+0.5 :    ((v_ERK_i)&(v_ESR1)&(v_JAK2)&(v_STAT5))
+0.5 :   v_IL8
+endNode
+node v_INSR
+0.5 :    ((v_INS)|(v_INSR))
+0.5 :   v_INSR
+endNode
+node v_IRS1
+0.5 :    ((!(v_S6K1))&((v_IGF1R)|(v_INSR)))
+0.5 :   v_IRS1
+endNode
+node v_IVEBP1
+0.5 :    (!(v_MTORC1_c))
+0.5 :   v_IVEBP1
+endNode
+node v_JAK2
+0.5 :    ((v_ABL1)&(v_IL6R)&(v_IL8)&(v_IRS1))
+0.5 :   v_JAK2
+endNode
+node v_JUN
+0.5 :    ((v_ERK_i)|(v_MAPK8)|(v_PPARG)|(v_RELA))
+0.5 :   v_JUN
+endNode
+node v_KMT2D
+0.5 :    ((v_PAX7)&(!(v_AKT_i)))
+0.5 :   v_KMT2D
+endNode
+node v_KRT14
+0.5 :    ((v_EGFR)&(v_PAK2))
+0.5 :   v_KRT14
+endNode
+node v_LATS1
+0.5 :    ((v_LCK)&(v_NF2))
+0.5 :   v_LATS1
+endNode
+node v_LCK
+0.5 :    (v_ERK_i)
+0.5 :   v_LCK
+endNode
+node v_MAPK8
+0.5 :    ((v_JUN)|(v_RAC1)|(v_RND1))
+0.5 :   v_MAPK8
+endNode
+node v_MCL1
+0.5 :    ((v_ERK_i)|(v_MAPK8)|(!(v_GSK3B)))
+0.5 :   v_MCL1
+endNode
+node v_MDM2
+0.5 :    (v_P53)
+0.5 :   v_MDM2
+endNode
+node v_MEK_i
+0.5 :    (v_RAF1)
+0.5 :   v_MEK_i
+endNode
+node v_MTORC1_c
+0.5 :    ((v_RHEB)|((v_ERK_i)&(v_PIM)))
+0.5 :   v_MTORC1_c
+endNode
+node v_MTORC2_c
+0.5 :    ((v_PIP3)|(!(v_S6K1)))
+0.5 :   v_MTORC2_c
+endNode
+node v_MYC
+0.5 :    (((v_EIF4E)&(v_JAK2)&(v_STAT3))|((v_EIF4E)&(!(v_GSK3B))&((v_CTNNB1)|(v_PIM))))
+0.5 :   v_MYC
+endNode
+node v_MYOD1
+0.5 :    ((v_ESR1)&(!(v_HES1)))
+0.5 :   v_MYOD1
+endNode
+node v_MYOG
+0.5 :    ((v_MYOD1)&(!(v_HEY1)))
+0.5 :   v_MYOG
+endNode
+node v_NCID
+0.5 :    (v_NOTCH1)
+0.5 :   v_NCID
+endNode
+node v_NEDD4L
+0.5 :    (!(v_SGK1))
+0.5 :   v_NEDD4L
+endNode
+node v_NF1
+0.5 :    (!(v_TWIST1))
+0.5 :   v_NF1
+endNode
+node v_NF2
+0.5 :    (v_NEDD4L)
+0.5 :   v_NF2
+endNode
+node v_NFKB1
+0.5 :    (v_NOTCH1)
+0.5 :   v_NFKB1
+endNode
+node v_NOS3
+0.5 :    ((v_AKT_i)|(v_HSP90AA1))
+0.5 :   v_NOS3
+endNode
+node v_NOTCH1
+0.5 :    ((v_CTNNB1)|(v_DLL_i)|(v_LCK))
+0.5 :   v_NOTCH1
+endNode
+node v_P21
+0.5 :    (!((v_AKT_i)&(v_ERK_i)))
+0.5 :   v_P21
+endNode
+node v_P53
+0.5 :    (!(v_MDM2))
+0.5 :   v_P53
+endNode
+node v_PAK1
+0.5 :    (v_TCF4)
+0.5 :   v_PAK1
+endNode
+node v_PAK2
+0.5 :    ((v_RAC1)|(v_SRC))
+0.5 :   v_PAK2
+endNode
+node v_PAX7
+0.5 :    ((v_FOXO1)&(!(v_MYOG)))
+0.5 :   v_PAX7
+endNode
+node v_PDPK1
+0.5 :    ((v_IGF1R)|(v_PIP3))
+0.5 :   v_PDPK1
+endNode
+node v_PGR
+0.5 :    ((v_GATA3)&(v_PG)&(!(v_ESR1)))
+0.5 :   v_PGR
+endNode
+node v_PI3K_c
+0.5 :    ((v_EGFR)|((v_ESR1)&(v_HRAS)&(v_RAS_i)&((v_IGF1R)|(v_IRS1))))
+0.5 :   v_PI3K_c
+endNode
+node v_PIM
+0.5 :    ((v_STAT5)|(!(v_GATA3)))
+0.5 :   v_PIM
+endNode
+node v_PIP3
+0.5 :    ((v_PI3K_c)|(!(v_PTEN)))
+0.5 :   v_PIP3
+endNode
+node v_PPARG
+0.5 :    ((v_CEBPB)|(!(v_GATA3)))
+0.5 :   v_PPARG
+endNode
+node v_PRB
+0.5 :    (!(v_CYCLIN_D_c))
+0.5 :   v_PRB
+endNode
+node v_PRKAA2
+0.5 :    (v_STK11)
+0.5 :   v_PRKAA2
+endNode
+node v_PRKACA
+0.5 :    ((v_EGFR)|((v_AKT_i)&(v_WNT1)))
+0.5 :   v_PRKACA
+endNode
+node v_PTEN
+0.5 :    ((v_S6K1)|(!(v_SRC)))
+0.5 :   v_PTEN
+endNode
+node v_RAC1
+0.5 :    (v_PI3K_c)
+0.5 :   v_RAC1
+endNode
+node v_RAF1
+0.5 :    ((v_HRAS)|(v_RAS_i)|(!(v_AKT_i)))
+0.5 :   v_RAF1
+endNode
+node v_RAS_i
+0.5 :    ((v_PIP3)|(v_SOS1))
+0.5 :   v_RAS_i
+endNode
+node v_RELA
+0.5 :    ((v_NFKB1)|(v_PIM))
+0.5 :   v_RELA
+endNode
+node v_RHEB
+0.5 :    (!(v_TSC2))
+0.5 :   v_RHEB
+endNode
+node v_RND1
+0.5 :    ((v_DVL1)&(v_GRB7))
+0.5 :   v_RND1
+endNode
+node v_S6K1
+0.5 :    ((v_ESR1)&(v_MTORC1_c))
+0.5 :   v_S6K1
+endNode
+node v_SGK1
+0.5 :    ((v_PDPK1)&((v_MTORC1_c)|(v_MTORC2_c)))
+0.5 :   v_SGK1
+endNode
+node v_SOS1
+0.5 :    (v_GRB2)
+0.5 :   v_SOS1
+endNode
+node v_SRC
+0.5 :    (v_PRKACA)
+0.5 :   v_SRC
+endNode
+node v_STAT1
+0.5 :    (((v_EGFR)&(v_JAK2))|((v_MAPK8)&(v_SRC)))
+0.5 :   v_STAT1
+endNode
+node v_STAT3
+0.5 :    ((v_IL1B)&(v_JAK2)&(v_MAPK8)&(v_SRC))
+0.5 :   v_STAT3
+endNode
+node v_STAT5
+0.5 :    ((v_EGFR)|(v_JAK2)|(v_MAPK8)|(v_SRC))
+0.5 :   v_STAT5
+endNode
+node v_STK11
+0.5 :    ((v_STAT5)|(!(v_ERK_i)))
+0.5 :   v_STK11
+endNode
+node v_TCF4
+0.5 :    ((v_CTNNB1)&(v_JUN)&(v_PGR))
+0.5 :   v_TCF4
+endNode
+node v_TEAD1
+0.5 :    (v_YAP1)
+0.5 :   v_TEAD1
+endNode
+node v_TRADD
+0.5 :    ((v_P53)&(!(v_KRT14)))
+0.5 :   v_TRADD
+endNode
+node v_TSC2
+0.5 :    ((v_PRKAA2)&(!((v_AKT_i)|(v_ERK_i))))
+0.5 :   v_TSC2
+endNode
+node v_TWIST1
+0.5 :    ((v_ERK_i)&(v_STAT3))
+0.5 :   v_TWIST1
+endNode
+node v_WNT1
+0.5 :    ((v_PGR)|(v_WNT1))
+0.5 :   v_WNT1
+endNode
+node v_YAP1
+0.5 :    ((v_ABL1)|(!(v_LATS1)))
+0.5 :   v_YAP1
+endNode
+npNode
+v_ABL1
+v_ABL2
+v_AKT_i
+v_APC
+v_AXIN1
+v_BAD
+v_BAK1
+v_BAX
+v_BCL2
+v_BCLXL
+v_BID
+v_BIM
+v_CASP3
+v_CASP8
+v_CASP9
+v_CDKN2A
+v_CEBPB
+v_CREB1
+v_CTNNB1
+v_CYCLIN_D_c
+v_CYCS
+v_DC
+v_DLL_i
+v_DVL1
+v_E2F1
+v_EGF
+v_EGFR
+v_EIF4E
+v_ERK_i
+v_ES
+v_ESR1
+v_FADD
+v_FAS
+v_FASLG
+v_FOXO1
+v_FOXO3
+v_FZD3
+v_GATA3
+v_GRB2
+v_GRB7
+v_GSK3B
+v_HER2
+v_HER3
+v_HES1
+v_HEY1
+v_HRAS
+v_HSP90AA1
+v_IGF1
+v_IGF1R
+v_IL1B
+v_IL6
+v_IL6R
+v_IL8
+v_INS
+v_INSR
+v_IRS1
+v_IVEBP1
+v_JAK2
+v_JUN
+v_KMT2D
+v_KRT14
+v_LATS1
+v_LCK
+v_MAPK8
+v_MCL1
+v_MDM2
+v_MEK_i
+v_MTORC1_c
+v_MTORC2_c
+v_MYC
+v_MYOD1
+v_MYOG
+v_NCID
+v_NEDD4L
+v_NF1
+v_NF2
+v_NFKB1
+v_NOS3
+v_NOTCH1
+v_NRG1
+v_P21
+v_P53
+v_PAK1
+v_PAK2
+v_PAX7
+v_PDPK1
+v_PG
+v_PGR
+v_PI3K_c
+v_PIM
+v_PIP3
+v_PPARG
+v_PRB
+v_PRKAA2
+v_PRKACA
+v_PTEN
+v_RAC1
+v_RAF1
+v_RAS_i
+v_RELA
+v_RHEB
+v_RND1
+v_S6K1
+v_SGK1
+v_SOS1
+v_SRC
+v_STAT1
+v_STAT3
+v_STAT5
+v_STK11
+v_TCF4
+v_TEAD1
+v_TRADD
+v_TSC2
+v_TWIST1
+v_WNT1
+v_YAP1
+endNpNode
