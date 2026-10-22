@@ -1,3 +1,4 @@
+import os
 import sys
 from datetime import datetime
 from importlib import resources
@@ -7,26 +8,47 @@ from subprocess import PIPE, Popen, check_output
 
 from .util import parse_args, printout, seed_from_env
 
-DIR = Path(__file__).parent.parent.parent
+
+def find_jar() -> str:
+    """Use BIOLQM_JAR when set, otherwise the bundled jar."""
+    override = os.environ.get("BIOLQM_JAR")
+    if override:
+        jar = Path(override).expanduser()
+        if not jar.is_file():
+            print(f"BIOLQM_JAR does not exist: {jar}", file=sys.stderr)
+            sys.exit(1)
+        return str(jar)
+
+    jars = resources.files("boolnet_random_walk").joinpath("jars", "biolqm").glob("*.jar")  # noqa: E501
+    return next(str(j) for j in jars)
 
 
 def main():
     fname, bound = parse_args()
     seed_from_env()
+    seed = os.environ.get("WALK_SEED")
+    seed = int(seed) if seed is not None else None
 
-    jars = resources.files("boolnet_random_walk").joinpath("jars", "biolqm").glob("*.jar")  # noqa: E501
-    jar = next(str(j) for j in jars)
-    base_cmd = [
-        "java", "-jar", jar, fname,
-        "-r", "random", "-m"]
+    jar = find_jar()
+
+    def command(steps: int, initial: str | None = None) -> list[str]:
+        cmd = ["java", "-jar", jar, fname, "-r", "random", "-m", str(steps)]
+        if seed is not None:
+            cmd += ["-s", str(seed)]
+        if initial is not None:
+            cmd += ["-i", initial]
+        return cmd
+
     # Hack to find size of state vector
-    out = check_output([*base_cmd, "0"]).decode().splitlines()[-1]
+    out = check_output(command(0)).decode().splitlines()[-1]
     s0 = "".join(choice("01") for _ in range(len(out.strip())))
 
     tic = datetime.now()
-    biolqm = Popen([*base_cmd, str(bound-1), "-i", s0], stdout=PIPE)
+    biolqm = Popen(command(bound - 1, s0), stdout=PIPE)
     tee = Popen(["tee", "/dev/stderr"], stdin=biolqm.stdout, stdout=sys.stdout, stderr=PIPE)  # noqa: E501
     wc = check_output(["wc", "-l"], stdin=tee.stderr).decode().strip()
+    biolqm.wait()
+    tee.wait()
     toc = datetime.now()
     printout("biolqm", Path(fname), int(wc), toc - tic)
 
