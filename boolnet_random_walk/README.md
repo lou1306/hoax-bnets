@@ -83,8 +83,9 @@ Only long runs whose reported `steps` equal `N` enter the long-run statistics.
 Fixed-cost controls may stop earlier. The reported quantities are the external
 total `T_total(N)`, the fixed cost `T_fixed = T_total(1)`, and the
 startup-adjusted per-step time `(T_total(N) - T_fixed) / (N - 1)`. The
-subtraction also removes one step, so the per-step number is a decomposition
-of the measured wall time, not a regression estimate.
+subtraction removes the fixed emission (and, for most walkers, the first
+update computation), so the per-step number is a decomposition of the measured
+wall time, not a regression estimate.
 
 Run the full-async comparison from the repository root:
 
