@@ -9,8 +9,11 @@ from subprocess import PIPE, Popen, check_output
 from .util import parse_args, printout, seed_from_env
 
 
+DEFAULT_JAR = "bioLQM-0.8.1.jar"
+
+
 def find_jar() -> str:
-    """Use BIOLQM_JAR when set, otherwise the bundled jar."""
+    """Use BIOLQM_JAR when set, otherwise the bundled 0.8.1 jar."""
     override = os.environ.get("BIOLQM_JAR")
     if override:
         jar = Path(override).expanduser()
@@ -19,8 +22,12 @@ def find_jar() -> str:
             sys.exit(1)
         return str(jar)
 
-    jars = resources.files("boolnet_random_walk").joinpath("jars", "biolqm").glob("*.jar")  # noqa: E501
-    return next(str(j) for j in jars)
+    jar = resources.files("boolnet_random_walk").joinpath(
+        "jars", "biolqm", DEFAULT_JAR)
+    if not jar.is_file():
+        print(f"bundled BioLQM jar not found: {jar}", file=sys.stderr)
+        sys.exit(1)
+    return str(jar)
 
 
 def main():

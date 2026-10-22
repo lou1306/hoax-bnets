@@ -175,3 +175,7 @@ pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python
 results
+
+# BioLQM runtime dependencies, referenced by the jar manifest.
+!boolnet_random_walk/boolnet_random_walk/jars/biolqm/lib/
+!boolnet_random_walk/boolnet_random_walk/jars/biolqm/lib/**

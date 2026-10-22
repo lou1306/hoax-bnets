@@ -31,6 +31,13 @@ bnet2pbn = "boolnet_random_walk.bnet2pbn:main"
 [tool.uv]
 package = true
 
+[tool.setuptools.package-data]
+boolnet_random_walk = [
+    "jars/biolqm/*.jar",
+    "jars/biolqm/LICENSE",
+    "jars/biolqm/lib/*.jar",
+]
+
 [tool.uv.sources]
 hoax-hoa-executor = { git = "https://github.com/lou1306/hoax", branch = "sympy" }
 bnet2hoa = { git = "https://github.com/lou1306/bnet2hoa.git", branch = "master" }
