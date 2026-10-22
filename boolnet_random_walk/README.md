@@ -110,6 +110,11 @@ because PyBoolNet's `BNetToPrime` preprocessing is impractical for its
 high-fan-in functions; use `--exclude ''` to include it when the selected tools
 can handle it.
 
+For models with short traces, add `--target-long 100` to keep sampling each
+model/tool pair until it has 100 bound-hitting runs; `--runs` then acts as the
+maximum attempt cap. This avoids spending the same number of attempts on pairs
+that almost always reach the bound.
+
 The raw CSV has one row per model/tool/run with `total_s`, `fixed_s`,
 `adjusted_s`, `per_step_s`, the reported step counts, and a status. The
 summary CSV contains, per model and reported tool, the number of bound-hitting

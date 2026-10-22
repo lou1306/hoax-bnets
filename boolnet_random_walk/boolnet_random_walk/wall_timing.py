@@ -301,7 +301,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Tool names to run (default: the full-async set).")
     parser.add_argument(
         "--runs", type=int, default=3,
-        help="Number of seeded long runs per model and tool.")
+        help="Maximum attempts per model and tool; with --target-long, "
+             "sampling stops earlier once the target is reached.")
+    parser.add_argument(
+        "--target-long", type=int, default=None,
+        help="Keep sampling each model/tool pair until this many "
+             "bound-hitting runs have been collected.")
     parser.add_argument(
         "--bound", type=int, default=10000,
         help="Long-run step bound (fixed-cost runs always use 1).")
@@ -340,6 +345,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--bound must be at least 1")
     if args.runs < 1:
         parser.error("--runs must be at least 1")
+    if args.target_long is not None and args.target_long < 1:
+        parser.error("--target-long must be at least 1")
 
     paths: list[Path] = []
     if args.benchmarks:
@@ -381,43 +388,74 @@ def main(argv: list[str] | None = None) -> int:
     with args.out.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=RAW_FIELDS)
         writer.writeheader()
-        for bnet in paths:
+
+        def measure(bnet: Path, run: int, tool: str) -> dict:
+            seed = args.seed_base + run
+            fixed_cmd = command_for(
+                tool, args.venv, bnet, 1, args.weight, args.launcher)
+            long_cmd = command_for(
+                tool, args.venv, bnet, args.bound, args.weight,
+                args.launcher)
+            print(f"[{run}/{args.runs}] {tool} {bnet}", file=sys.stderr)
+            fixed = run_command(
+                fixed_cmd, seed, args.timeout, extra_env, child_cwd)
+            fixed_summary = fixed["summary"]
+            fixed_steps = (
+                int(fixed_summary["steps"])
+                if fixed_summary is not None else None)
+            if args.bound == 1:
+                total = fixed
+            else:
+                total = run_command(
+                    long_cmd, seed, args.timeout, extra_env, child_cwd)
+            total_summary = total["summary"]
+            total_steps = (
+                int(total_summary["steps"])
+                if total_summary is not None else None)
+            row = measured_row(
+                tool, bnet, args.bound, run, seed,
+                fixed, total, fixed_steps, total_steps)
+            rows.append(row)
+            writer.writerow(row)
+            handle.flush()
+            if not total["ok"]:
+                stderr = str(total.get("stderr", "")).strip()
+                print(f"  failed: {stderr[-500:]}", file=sys.stderr)
+            elif row["status"] == "short":
+                print(f"  short trace: {total_steps}/{args.bound}",
+                      file=sys.stderr)
+            return row
+
+        if args.target_long is None:
+            for bnet in paths:
+                for run in range(1, args.runs + 1):
+                    for tool in args.tools:
+                        measure(bnet, run, tool)
+        else:
+            counts = {
+                (str(bnet), tool): 0
+                for bnet in paths for tool in args.tools
+            }
             for run in range(1, args.runs + 1):
-                seed = args.seed_base + run
-                for tool in args.tools:
-                    fixed_cmd = command_for(
-                        tool, args.venv, bnet, 1, args.weight, args.launcher)
-                    long_cmd = command_for(
-                        tool, args.venv, bnet, args.bound, args.weight,
-                        args.launcher)
-                    print(f"[{run}/{args.runs}] {tool} {bnet}", file=sys.stderr)
-                    fixed = run_command(
-                        fixed_cmd, seed, args.timeout, extra_env, child_cwd)
-                    fixed_summary = fixed["summary"]
-                    fixed_steps = (
-                        int(fixed_summary["steps"])
-                        if fixed_summary is not None else None)
-                    if args.bound == 1:
-                        total = fixed
-                    else:
-                        total = run_command(
-                            long_cmd, seed, args.timeout, extra_env, child_cwd)
-                    total_summary = total["summary"]
-                    total_steps = (
-                        int(total_summary["steps"])
-                        if total_summary is not None else None)
-                    row = measured_row(
-                        tool, bnet, args.bound, run, seed,
-                        fixed, total, fixed_steps, total_steps)
-                    rows.append(row)
-                    writer.writerow(row)
-                    handle.flush()
-                    if not total["ok"]:
-                        stderr = str(total.get("stderr", "")).strip()
-                        print(f"  failed: {stderr[-500:]}", file=sys.stderr)
-                    elif row["status"] == "short":
-                        print(f"  short trace: {total_steps}/{args.bound}",
-                              file=sys.stderr)
+                if all(count >= args.target_long for count in counts.values()):
+                    break
+                for bnet in paths:
+                    for tool in args.tools:
+                        key = (str(bnet), tool)
+                        if counts[key] >= args.target_long:
+                            continue
+                        row = measure(bnet, run, tool)
+                        if row["status"] == "ok" and row["hit_bound"]:
+                            counts[key] += 1
+            incomplete = [
+                key for key, count in counts.items()
+                if count < args.target_long
+            ]
+            if incomplete:
+                print(
+                    f"warning: {len(incomplete)} model/tool pair(s) did not "
+                    f"reach {args.target_long} long runs in {args.runs} "
+                    f"attempts", file=sys.stderr)
 
     write_summary(rows, args.summary, args.bound)
     print(f"Wrote {len(rows)} raw rows and "
