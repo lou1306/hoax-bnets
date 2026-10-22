@@ -54,6 +54,13 @@ variables identity updates (matching `hoaxbn`) and samples successors with
 `post()` only contains changes, so a fixed point has an empty post and is
 reported as a steady state rather than a deadlock.
 
+BioLQM's `.bnet` importer likewise requires every right-hand-side identifier
+to have a left-hand-side rule, and it does not recognise the header when it is
+written as `targets,factors`. The `biolqm` walker writes a temporary normalized
+copy with `targets, factors` and identity rules for those inputs before
+computing the state width and launching Java. The original benchmark file is
+not modified.
+
 ## Reproducibility
 
 `WALK_SEED` seeds `aeon` (including its successor sampler), `biolqm`, `pbn`
@@ -98,9 +105,10 @@ Run the full-async comparison from the repository root:
 ```
 
 Omit `--hoax-pythonpath` after installing the local checkout editable into the
-harness environment. `TCA` is excluded by default because it is the only
-current benchmark with right-hand-side-only inputs; use `--exclude ''` to
-include it.
+harness environment. `TCA` is excluded from the default cross-tool table
+because PyBoolNet's `BNetToPrime` preprocessing is impractical for its
+high-fan-in functions; use `--exclude ''` to include it when the selected tools
+can handle it.
 
 The raw CSV has one row per model/tool/run with `total_s`, `fixed_s`,
 `adjusted_s`, `per_step_s`, the reported step counts, and a status. The

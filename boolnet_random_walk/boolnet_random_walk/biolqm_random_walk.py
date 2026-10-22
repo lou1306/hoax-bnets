@@ -1,5 +1,7 @@
 import os
+import re
 import sys
+import tempfile
 from datetime import datetime
 from importlib import resources
 from pathlib import Path
@@ -10,6 +12,8 @@ from .util import parse_args, printout, seed_from_env
 
 
 DEFAULT_JAR = "bioLQM-0.8.1.jar"
+IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+HEADER_RE = re.compile(r"targets\s*,\s*factors", re.IGNORECASE)
 
 
 def find_jar() -> str:
@@ -30,13 +34,81 @@ def find_jar() -> str:
     return str(jar)
 
 
+def _bnet_names(text: str) -> tuple[set[str], set[str]]:
+    """Return the target and right-hand-side names in a .bnet text."""
+    targets: set[str] = set()
+    referenced: set[str] = set()
+    for line in text.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line or "," not in line:
+            continue
+        target, expression = line.split(",", 1)
+        target = target.strip()
+        if target.lower() == "targets" and \
+                expression.strip().lower() == "factors":
+            continue
+        targets.add(target)
+        referenced.update(IDENTIFIER_RE.findall(expression))
+    return targets, referenced
+
+
+def _normalize_bnet(fname: str) -> tuple[Path, Path | None]:
+    """Materialize RHS-only inputs as identity rules for BioLQM.
+
+    BioLQM's importer builds its operand table from the left-hand-side targets
+    only.  A variable that occurs exclusively on the right-hand side therefore
+    fails with ``Operand could not be created``.  It also does not recognize
+    the header when it is written without a space (``targets,factors``).
+    Normalizing the header and appending identity rules gives BioLQM the same
+    fixed-input semantics that hoax, AEON and PyBoolNet use, and makes the rule
+    count equal the true state width.
+
+    Returns the path to use and a temporary path that must be removed by the
+    caller, or ``None`` when no normalization is needed.
+    """
+    path = Path(fname)
+    if path.suffix.lower() != ".bnet":
+        return path, None
+
+    lines = path.read_text().splitlines()
+    changed = False
+    for index, line in enumerate(lines):
+        stripped = line.split("#", 1)[0].strip()
+        if not stripped:
+            continue
+        if HEADER_RE.fullmatch(stripped):
+            if line != "targets, factors":
+                lines[index] = "targets, factors"
+                changed = True
+        break
+
+    targets, referenced = _bnet_names("\n".join(lines))
+    missing = sorted(referenced - targets)
+    if missing:
+        lines.extend(f"{name}, {name}" for name in missing)
+        changed = True
+    if not changed:
+        return path, None
+
+    normalized = "\n".join(lines) + "\n"
+    temporary = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", suffix=".bnet",
+        prefix="biolqm-", delete=False)
+    try:
+        temporary.write(normalized)
+    finally:
+        temporary.close()
+
+    return Path(temporary.name), Path(temporary.name)
+
+
 def bnet_state_size(fname: str) -> int:
-    """Return the number of components in a .bnet file.
+    """Return the number of components in a normalized .bnet file.
 
     BioLQM's state size is the number of rule lines.  Counting it here avoids
-    a second JVM solely to discover the output width.  Inputs that occur only
-    on the right-hand side are not separate rules in these benchmarks; the
-    .bnet format used here defines one rule per component.
+    a second JVM solely to discover the output width.  Call
+    :func:`_normalize_bnet` first so right-hand-side-only inputs have identity
+    rules and contribute to the count.
     """
     path = Path(fname)
     if path.suffix.lower() != ".bnet":
@@ -67,29 +139,35 @@ def main():
     seed = int(seed) if seed is not None else None
 
     jar = find_jar()
+    input_path, temporary = _normalize_bnet(fname)
 
-    def command(steps: int, initial: str | None = None) -> list[str]:
-        cmd = ["java", "-jar", jar, fname, "-r", "random", "-m", str(steps)]
-        if seed is not None:
-            cmd += ["-s", str(seed)]
-        if initial is not None:
-            cmd += ["-i", initial]
-        return cmd
+    try:
+        def command(steps: int, initial: str | None = None) -> list[str]:
+            cmd = ["java", "-jar", jar, str(input_path),
+                   "-r", "random", "-m", str(steps)]
+            if seed is not None:
+                cmd += ["-s", str(seed)]
+            if initial is not None:
+                cmd += ["-i", initial]
+            return cmd
 
-    s0 = "".join(choice("01") for _ in range(bnet_state_size(fname)))
+        s0 = "".join(choice("01") for _ in range(bnet_state_size(input_path)))
 
-    tic = datetime.now()
-    biolqm = Popen(command(bound - 1, s0), stdout=PIPE, text=True)
-    lines = 0
-    assert biolqm.stdout is not None
-    for line in biolqm.stdout:
-        sys.stdout.write(line)
-        lines += 1
-    returncode = biolqm.wait()
-    toc = datetime.now()
-    if returncode != 0:
-        sys.exit(returncode)
-    printout("biolqm", Path(fname), lines, toc - tic)
+        tic = datetime.now()
+        biolqm = Popen(command(bound - 1, s0), stdout=PIPE, text=True)
+        lines = 0
+        assert biolqm.stdout is not None
+        for line in biolqm.stdout:
+            sys.stdout.write(line)
+            lines += 1
+        returncode = biolqm.wait()
+        toc = datetime.now()
+        if returncode != 0:
+            sys.exit(returncode)
+        printout("biolqm", Path(fname), lines, toc - tic)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
