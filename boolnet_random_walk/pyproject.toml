@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "biodivine-aeon>=1.3.5",
+    "biodivine-aeon>=1.4.2",
     "bnet2hoa>=0.3.1",
     "fastrand>=3.0.8",
     "hoax-hoa-executor",

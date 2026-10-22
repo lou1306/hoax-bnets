@@ -49,12 +49,12 @@ wheels = [
 
 [[package]]
 name = "biodivine-aeon"
-version = "1.3.5"
+version = "1.4.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/c2/a426159fc2ca9e24569fcc7dc1e644d8516a6106f4288bf1dc901ccff58c/biodivine_aeon-1.3.5-cp37-abi3-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl", hash = "sha256:4214f7757ab48071762bbb9275f5491ef8560ade44e242a83255174438903bca", size = 7492532, upload-time = "2026-02-14T16:18:48.911Z" },
-    { url = "https://files.pythonhosted.org/packages/36/72/9a152e1655c37b1b28f0f433259aa9d31f56b31ca22b330d95a8b7bb255e/biodivine_aeon-1.3.5-cp37-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:b422205d2ed5b3160f9abdec268328d52771b5fea57bec14585d6cada8d04a95", size = 4009326, upload-time = "2026-02-14T16:18:50.989Z" },
-    { url = "https://files.pythonhosted.org/packages/c4/ab/4dcb8ef12ce86567988bfbd35b11dac4acd37ec76658047aed739f9ce9a0/biodivine_aeon-1.3.5-cp37-abi3-win_amd64.whl", hash = "sha256:d49d07a1bd1fb3923587fb27bd152e7494bbdbc66df16cfb93d596f7ccfed656", size = 3637675, upload-time = "2026-02-14T16:18:52.685Z" },
+    { url = "https://files.pythonhosted.org/packages/db/64/01b3d247947702c5ad84ce8d4540e99e3f1febdab9d1289188bbbe6b71d1/biodivine_aeon-1.4.2-cp37-abi3-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl", hash = "sha256:4a160c29edc4f2505ca42ba952728fb88afa0e3ecee52afce8f29d7bb6258957", size = 7475391, upload-time = "2026-07-02T13:55:24.427Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/73/453fef3b144bf1e577bb2087141019eb19da13d40f17bf5428c28d285a36/biodivine_aeon-1.4.2-cp37-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:7084f222407d31220569fe9f1c1ed31c5ce6a04d2497e9e28811aa1ea97d70f3", size = 4002100, upload-time = "2026-07-02T13:55:26.729Z" },
+    { url = "https://files.pythonhosted.org/packages/79/d7/0b404671ef7602fb6fea0bff64775f2cede5d39b70ed13cbd4b62e99590c/biodivine_aeon-1.4.2-cp37-abi3-win_amd64.whl", hash = "sha256:9527fd45120f87a2285b8d611bf0bf01dc28684139ef169fa8dd3fb821421c84", size = 3656776, upload-time = "2026-07-02T13:55:28.723Z" },
 ]
 
 [[package]]
@@ -99,7 +99,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "biodivine-aeon", specifier = ">=1.3.5" },
+    { name = "biodivine-aeon", specifier = ">=1.4.2" },
     { name = "bnet2hoa", git = "https://github.com/lou1306/bnet2hoa.git?branch=master" },
     { name = "fastrand", specifier = ">=3.0.8" },
     { name = "hoax-hoa-executor", git = "https://github.com/lou1306/hoax?branch=sympy" },
