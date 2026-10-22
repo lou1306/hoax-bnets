@@ -107,7 +107,9 @@ The raw CSV has one row per model/tool/run with `total_s`, `fixed_s`,
 summary CSV contains, per model and reported tool, the number of bound-hitting
 traces, the median fixed cost, total wall time, adjusted time, and per-step
 time. Short traces remain in the raw file but are excluded from the long-run
-medians.
+medians. For the full-async run the bound-hitting subset is kept in
+`submitted/data-timing-full-async.csv` and the aggregate in
+`submitted/timing-full-async-summary.csv`.
 
 Plot externally timed data with the normal plotting entry point:
 
