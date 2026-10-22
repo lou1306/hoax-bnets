@@ -27,6 +27,7 @@ plot_data = "boolnet_random_walk.plot:main"
 bnet_stats = "boolnet_random_walk.bnet_stats:main"
 hoax_cache = "boolnet_random_walk.hoax_cache:main"
 bnet2pbn = "boolnet_random_walk.bnet2pbn:main"
+fair-timing = "boolnet_random_walk.fair_timing:main"
 
 [tool.uv]
 package = true

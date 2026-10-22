@@ -40,6 +40,10 @@ PRETTY_TOOL_NAMES = {
     "hoax": r"$\textsc{Hoax}_\textsc{AllSAT}$",
     "hoax_cache": r"$\textsc{Hoax}_\textsc{AllSAT}^\textit{cache}$",
     "hoaxbn": r"$\textsc{Hoax}_\textsc{BN}$",
+    "hoaxbn-stutter": r"$\textsc{Hoax}_\textsc{BN}^\textit{stutter}$",
+    "hoaxbn-async": r"$\textsc{Hoax}_\textsc{BN}^\textit{async}$",
+    "hoaxbn-async-weighted":
+        r"$\textsc{Hoax}_\textsc{BN}^\textit{async-weighted}$",
     "pyboolnet": "PyBoolNet",
     "pyboolnet-async": r"PyBoolNet$_\textsc{async}$",
 }
@@ -54,6 +58,9 @@ SHORT_TOOL_NAMES = {
     PRETTY_TOOL_NAMES["hoax"]: r"$\mathsf{Hx}$",
     PRETTY_TOOL_NAMES["hoax_cache"]: r"$\mathsf{Hc}$",
     PRETTY_TOOL_NAMES["hoaxbn"]: r"$\mathsf{Hb}$",
+    PRETTY_TOOL_NAMES["hoaxbn-stutter"]: r"$\mathsf{Hb}_\textsc{s}$",
+    PRETTY_TOOL_NAMES["hoaxbn-async"]: r"$\mathsf{Hb}_\textsc{a}$",
+    PRETTY_TOOL_NAMES["hoaxbn-async-weighted"]: r"$\mathsf{Hb}_\textsc{aw}$",
     PRETTY_TOOL_NAMES["pyboolnet"]: r"$\mathsf{Pb}$",
     PRETTY_TOOL_NAMES["pyboolnet-async"]: r"$\mathsf{Pa}$",
 }
@@ -100,14 +107,136 @@ def set_size(width, fraction=1, ratio=None):
     return fig_dim
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: plot_data <file1.csv> [<file2.csv> ...]")
+def read_timing_files(files: list[str]) -> pd.DataFrame:
+    """Read raw CSV files produced by ``fair-timing``."""
+    frames = []
+    for file in files:
+        frame = pd.read_csv(file)
+        frames.append(frame)
+    if not frames:
+        raise ValueError("no timing data")
+    return pd.concat(frames, ignore_index=True)
+
+
+def plot_timing(files: list[str], out_dir: Path) -> None:
+    """Plot externally measured total and startup-adjusted per-step times."""
+    df = read_timing_files(files)
+    if "tool" not in df.columns and "reported_tool" in df.columns:
+        df["tool"] = df["reported_tool"]
+    required = {
+        "tool", "model", "bound", "fixed_s", "total_s", "per_step_s",
+        "hit_bound", "status",
+    }
+    missing = required - set(df.columns)
+    if missing:
+        print(f"missing timing columns: {sorted(missing)}")
         sys.exit(1)
+
+    raw_tools = set(df["tool"].values.tolist())
+    pretty_order = [PRETTY_TOOL_NAMES[t] for t in PRETTY_TOOL_NAMES
+                    if t in raw_tools]
+    df["tool"] = df["tool"].apply(lambda t: PRETTY_TOOL_NAMES.get(t, t))
+    all_df = df.copy()
+    df = df[(df["status"] == "ok") & (df["hit_bound"] == True)].copy()  # noqa: E712,E501
+    if df.empty:
+        print("No bound-hitting timing rows to plot.")
+        return
+    models = sorted(set(df["model"].values.tolist()))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for model in models:
+        model_df = df[df["model"] == model]
+        if model_df.empty:
+            continue
+        tools_found = set(model_df["tool"].values.tolist())
+        order = [SHORT_TOOL_NAMES.get(t, t) for t in pretty_order
+                 if t in tools_found]
+        model_df = model_df.copy()
+        model_df["tool"] = model_df["tool"].apply(
+            lambda t: SHORT_TOOL_NAMES.get(t, t))
+
+        for metric, ylabel, suffix, log_scale in [
+            ("total_s", "Total wall time (s)", "timing-total", True),
+            ("per_step_s", "Startup-adjusted time per step (s)",
+             "timing-per-step", True),
+        ]:
+            values = pd.to_numeric(model_df[metric], errors="coerce")
+            plot_df = model_df[values > 0].copy()
+            plot_df[metric] = values[values > 0]
+            if plot_df.empty:
+                continue
+            plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=1))
+            ax = sns.violinplot(
+                data=plot_df, x="tool", y=metric, hue="tool",
+                palette="colorblind", legend=False,
+                log_scale=log_scale, fill=False, linewidth=0.5,
+                inner="quartile", density_norm="width", order=order)
+            ax.set_xlabel(None)
+            ax.set_ylabel(ylabel)
+            ax.tick_params(axis="both", labelsize=TICK_LABEL_SIZE)
+            plt.savefig(out_dir / f"{model}-{suffix}.pdf",
+                        bbox_inches="tight")
+            plt.close()
+
+    startup = all_df.copy()
+    startup["fixed_s"] = pd.to_numeric(startup["fixed_s"], errors="coerce")
+    startup = startup[startup["fixed_s"] > 0]
+    if not startup.empty:
+        tools_found = set(startup["tool"].values.tolist())
+        order = [SHORT_TOOL_NAMES.get(t, t) for t in pretty_order
+                 if t in tools_found]
+        startup["tool"] = startup["tool"].apply(
+            lambda t: SHORT_TOOL_NAMES.get(t, t))
+        plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=1))
+        ax = sns.violinplot(
+            data=startup, x="tool", y="fixed_s", hue="tool",
+            palette="colorblind", legend=False, log_scale=True,
+            fill=False, linewidth=0.5, inner="quartile",
+            density_norm="width", order=order)
+        ax.set_xlabel(None)
+        ax.set_ylabel("Fixed cost (s)")
+        ax.tick_params(axis="both", labelsize=TICK_LABEL_SIZE)
+        plt.savefig(out_dir / "timing-startup.pdf", bbox_inches="tight")
+        plt.close()
+
+    print(f"Wrote timing figures to {out_dir}")
+
+
+def main():
+    args = sys.argv[1:]
+    drop_short = "--drop-short" in args
+    timing = "--timing" in args
+    out_dir = None
+    files = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--out-dir":
+            i += 1
+            if i == len(args):
+                print("--out-dir needs a directory")
+                sys.exit(1)
+            out_dir = Path(args[i])
+        elif not args[i].startswith("--"):
+            files.append(args[i])
+        i += 1
+    if not files:
+        print("Usage: plot_data [--drop-short] [--timing] [--out-dir DIR] "
+              "<file1.csv> [<file2.csv> ...]")
+        sys.exit(1)
+    if timing:
+        if out_dir is None:
+            out_dir = DIR / "timing"
+        plot_timing(files, out_dir)
+        return
+
+    if out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        out_dir = DIR
 
     dtypes = {"tool": str, "model": str, "steps": int, "time": float}
     df = pd.DataFrame(columns=dtypes.keys())
-    for file in sys.argv[1:]:
+    for file in files:
         try:
             df_file = pd.read_csv(file, header=None, names=dtypes.keys())
             df_file["time"] = df_file["time"].apply(parse_timedelta)
@@ -126,6 +255,15 @@ def main():
     df = df[df["model"].isin(models)]
 
     max_steps = int(df["steps"].max())
+    if drop_short:
+        total_traces = len(df)
+        df = df[df["steps"] == max_steps].copy()
+        print(f"Dropped {total_traces - len(df)} short traces; "
+              f"kept {len(df)} bound-hitting traces.")
+        if df.empty:
+            print("No bound-hitting traces to plot.")
+            sys.exit(0)
+
     str_max_steps = f"{max_steps:.1e}"
     base, exp = str_max_steps.split("e")
     if base == "1.0":
@@ -148,6 +286,9 @@ def main():
 
     for model in models:
         df_model = df[df["model"] == model]
+        if df_model.empty:
+            print(f"Skipping {model}: no bound-hitting traces")
+            continue
         tools_found = set(df_model["tool"].values.tolist())
         order = [SHORT_TOOL_NAMES.get(t, t) for t in tools_sorted if t in tools_found]  # noqa: E501
 
@@ -155,47 +296,72 @@ def main():
             if t not in tools_sorted:
                 print(model, t, 0)
             num_traces = len(df_model[df_model["tool"] == t])
-            if num_traces < 1000:
+            if num_traces < 100:
                 print(model, t, num_traces)
 
         df_model["tool"] = df_model["tool"].apply(lambda t: SHORT_TOOL_NAMES.get(t, t))  # noqa: E501
         plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=1))
-        ax = sns.violinplot(
-            data=df_model, x="tool", y="time", hue="Trace Length",
-            palette="colorblind",
-            log_scale=True,
-            fill=False,
-            linewidth=0.4,
-            split=True, inner="quartile",
-            density_norm='width',
-            order=order, hue_order=[short, long])
+        if drop_short:
+            ax = sns.violinplot(
+                data=df_model, x="tool", y="time", hue="tool",
+                palette="colorblind", legend=False,
+                log_scale=True,
+                fill=False,
+                linewidth=0.4,
+                inner="quartile",
+                density_norm='width',
+                order=order)
+        else:
+            ax = sns.violinplot(
+                data=df_model, x="tool", y="time", hue="Trace Length",
+                palette="colorblind",
+                log_scale=True,
+                fill=False,
+                linewidth=0.4,
+                split=True, inner="quartile",
+                density_norm='width',
+                order=order, hue_order=[short, long])
 
         [ax.axvline(x + .5, color='w', linewidth=0.8) for x in ax.get_xticks()]
         ax.set_xlabel(None)
         ax.set_ylabel(None)
         ax.tick_params(axis='both', labelsize=TICK_LABEL_SIZE)
-        ax.get_legend().remove()
-        ymin, ymax = ax.get_ylim()
-        ymin = 1e-1 if "yeast" in model.lower() else ymin
-        ymin = 1e-6 if "faure" in model.lower() else ymin
-        ymin = 2e-5 if "merge" in model.lower() else ymin
-        ymin = 1e-6 if "tournier" in model.lower() else ymin
-        ymax = 10 if "tournier" in model.lower() else ymax
-        ymax = 30 if "merge" in model.lower() else ymax
+        legend = ax.get_legend()
+        if legend is not None:
+            legend.remove()
+        if not drop_short:
+            ymin, ymax = ax.get_ylim()
+            ymin = 1e-1 if "yeast" in model.lower() else ymin
+            ymin = 1e-6 if "faure" in model.lower() else ymin
+            ymin = 2e-5 if "merge" in model.lower() else ymin
+            ymin = 1e-6 if "tournier" in model.lower() else ymin
+            ymax = 10 if "tournier" in model.lower() else ymax
+            ymax = 30 if "merge" in model.lower() else ymax
 
-        ax.set_ylim(ymin, ymax)
-        plt.savefig(DIR / f"{model}.pdf", bbox_inches="tight")
+            ax.set_ylim(ymin, ymax)
+        plt.savefig(out_dir / f"{model}.pdf", bbox_inches="tight")
 
         plt.figure(figsize=set_size(347.12354, fraction=0.5, ratio=2))
-        ax = sns.violinplot(
-            data=df_model, x="tool", y="time", hue="Trace Length",
-            palette="colorblind",
-            log_scale=True,
-            fill=False,
-            linewidth=0.7,
-            split=True, inner="quartile",
-            density_norm='width',
-            order=order, hue_order=[short, long])
+        if drop_short:
+            ax = sns.violinplot(
+                data=df_model, x="tool", y="time", hue="tool",
+                palette="colorblind", legend=False,
+                log_scale=True,
+                fill=False,
+                linewidth=0.7,
+                inner="quartile",
+                density_norm='width',
+                order=order)
+        else:
+            ax = sns.violinplot(
+                data=df_model, x="tool", y="time", hue="Trace Length",
+                palette="colorblind",
+                log_scale=True,
+                fill=False,
+                linewidth=0.7,
+                split=True, inner="quartile",
+                density_norm='width',
+                order=order, hue_order=[short, long])
 
         # [ax.axvline(x + .5, color='w', linewidth=0.8) for x in ax.get_xticks()]
         ax.set_xlabel("Tool")
@@ -210,7 +376,12 @@ def main():
         # ymax = 30 if "merge" in model.lower() else ymax
 
         # ax.set_ylim(ymin, ymax)
-        plt.savefig(DIR / f"{model}-apx.pdf", bbox_inches="tight")
+        plt.savefig(out_dir / f"{model}-apx.pdf", bbox_inches="tight")
+
+    if drop_short:
+        print(f"Total traces: {len(df)}")
+        print("Skipping trace-hist: short traces were dropped.")
+        return
 
     steady_traces = len(df[df["steps"] < max_steps])
     max_length = df[df["steps"] < max_steps]["steps"].max()
@@ -241,4 +412,4 @@ def main():
     fmt.set_powerlimits((0, 0))
     ax.xaxis.set_major_formatter(fmt)
     ax.set_ylim(1, 1_700)
-    plt.savefig(DIR / "trace-hist.pdf", bbox_inches="tight")
+    plt.savefig(out_dir / "trace-hist.pdf", bbox_inches="tight")
