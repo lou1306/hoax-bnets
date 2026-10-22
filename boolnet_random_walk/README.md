@@ -124,6 +124,14 @@ medians. For the full-async run the bound-hitting subset is kept in
 `submitted/data-timing-full-async.csv` and the aggregate in
 `submitted/timing-full-async-summary.csv`.
 
+A second full-async run sampled each model/tool pair until it had 100
+bound-hitting traces, using fresh seeds starting at `200000`. It skips
+`OXIDATIVE-STRESS-PATHWAY`, which had no long traces in the first run, and
+keeps `TCA` out of the cross-tool table for the PyBoolNet reason above. Its
+long-run subset is `submitted/data-timing-full-async-100.csv`, its aggregate is
+`submitted/timing-full-async-100-summary.csv`, and its figures are in
+`submitted/fig/timing-100/`.
+
 Plot externally timed data with the normal plotting entry point:
 
 ```sh
