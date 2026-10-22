@@ -108,7 +108,7 @@ def set_size(width, fraction=1, ratio=None):
 
 
 def read_timing_files(files: list[str]) -> pd.DataFrame:
-    """Read raw CSV files produced by ``fair-timing``."""
+    """Read raw CSV files produced by ``wall-timing``."""
     frames = []
     for file in files:
         frame = pd.read_csv(file)

@@ -60,12 +60,12 @@ reported as a steady state rather than a deadlock.
 and `pbn-async`; `hoaxbn` uses
 `HOAX_SEED` (default: a random per-process seed, like the hoax CLI). For
 `biolqm`, `WALK_SEED` also seeds the Java random walk through its `-s` option.
-`fair-timing` sets both `WALK_SEED` and `HOAX_SEED` to its per-run seed for
+`wall-timing` sets both `WALK_SEED` and `HOAX_SEED` to its per-run seed for
 every child process.
 
-## Fair wall-clock timing
+## Wall-clock timing
 
-`fair-timing` measures complete child-process wall time rather than the
+`wall-timing` measures complete child-process wall time rather than the
 self-reported timers printed by the walkers. Every measurement starts a fresh
 process, sends the state stream to `/dev/null`, and reads only the summary from
 stderr. The primary launch path is the virtual environment's entry point
@@ -89,7 +89,7 @@ of the measured wall time, not a regression estimate.
 Run the full-async comparison from the repository root:
 
 ```sh
-./run-timing.sh --tools aeon biolqm pbn-async hoaxbn-async \
+./run-wall-timing.sh --tools aeon biolqm pbn-async hoaxbn-async \
   --runs 200 --bound 10000 \
   --hoax-pythonpath /path/to/hoax \
   --out results/timing-full-async.raw.csv \
@@ -169,7 +169,7 @@ plotting.  Traces with fewer than 10,000 steps should be dropped for the
 full-async comparison; the remaining traces all hit the bound.  These
 self-timed artefacts are `submitted/data-full-async.csv` (bound-hitting rows
 only), `submitted/full-async-summary.csv` (counts and walker-reported times),
-and figures in `submitted/fig/full-async/`.  Use `fair-timing` and the
+and figures in `submitted/fig/full-async/`.  Use `wall-timing` and the
 `--timing` plot mode above for wall-clock performance claims.
 
 Without `HOAX_BN`, the script runs only the tools available with the pinned
