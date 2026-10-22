@@ -60,6 +60,8 @@ reported as a steady state rather than a deadlock.
 and `pbn-async`; `hoaxbn` uses
 `HOAX_SEED` (default: a random per-process seed, like the hoax CLI). For
 `biolqm`, `WALK_SEED` also seeds the Java random walk through its `-s` option.
+`fair-timing` sets both `WALK_SEED` and `HOAX_SEED` to its per-run seed for
+every child process.
 
 ## Fair wall-clock timing
 
