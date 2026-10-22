@@ -83,16 +83,24 @@ def parse_summary(stderr: str) -> dict[str, str] | None:
     return None
 
 
+def weight_args(weights: list[str]) -> list[str]:
+    args: list[str] = []
+    for weight in weights:
+        args += ["--weight", weight]
+    return args
+
+
 def tool_args(tool: str, bnet: Path, bound: int,
               weights: list[str]) -> list[str]:
+    wargs = weight_args(weights)
     if tool == "hoaxbn":
-        return [str(bnet), str(bound), *weights]
+        return [str(bnet), str(bound), *wargs]
     if tool == "hoaxbn-stutter":
-        return [str(bnet), str(bound), "--stutter", *weights]
+        return [str(bnet), str(bound), "--stutter", *wargs]
     if tool == "hoaxbn-async":
         return [str(bnet), str(bound), "--async"]
     if tool == "hoaxbn-async-weighted":
-        return [str(bnet), str(bound), "--async-weighted", *weights]
+        return [str(bnet), str(bound), "--async-weighted", *wargs]
     return [str(bnet), str(bound)]
 
 
