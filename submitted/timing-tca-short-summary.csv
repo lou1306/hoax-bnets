@@ -1,0 +1,4 @@
+model,tool,bound,n_attempts,n_long,long_fraction,steps_min,steps_median,steps_max,fixed_median_s,total_median_s
+tca-cycle,aeon,10000,100,0,0.0,12,20.0,30,0.068615291,0.084174544
+tca-cycle,biolqm,10000,100,0,0.0,10,19.0,31,0.554144986,0.562794859
+tca-cycle,hoaxbn-async,10000,100,0,0.0,12,19.0,27,0.091349481,0.092383598

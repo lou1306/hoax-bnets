@@ -132,6 +132,14 @@ long-run subset is `submitted/data-timing-full-async-100.csv`, its aggregate is
 `submitted/timing-full-async-100-summary.csv`, and its figures are in
 `submitted/fig/timing-100/`.
 
+TCA cannot enter the bound-hitting comparison: the dependency graph among its
+updated variables is acyclic, so every trajectory reaches a fixed point. With
+PyBoolNet skipped, 100 attempts per tool all stopped after 10--31 steps. The
+short-trace timings are kept separately in
+`submitted/data-timing-tca-short.csv` and
+`submitted/timing-tca-short-summary.csv`; they are absorption measurements,
+not long-run per-step measurements.
+
 Plot externally timed data with the normal plotting entry point:
 
 ```sh
