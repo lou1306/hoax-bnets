@@ -63,6 +63,17 @@ def default_benchmarks() -> list[Path]:
     return sorted((repo_root() / "benchmarks").rglob("*.bnet"))
 
 
+def default_venv() -> Path:
+    """Return the harness venv, including when the module is run by path."""
+    prefix = Path(sys.prefix)
+    if (prefix / "bin" / "aeon").is_file():
+        return prefix
+    candidate = repo_root() / "boolnet_random_walk" / ".venv"
+    if (candidate / "bin" / "aeon").is_file():
+        return candidate
+    return prefix
+
+
 def parse_summary(stderr: str) -> dict[str, str] | None:
     """Return the last walker summary in ``stderr``, if any."""
     for line in reversed(stderr.splitlines()):
@@ -110,6 +121,7 @@ def run_command(command: list[str], seed: int, timeout: float,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
+            errors="replace",
             env=env,
             cwd=cwd,
             timeout=timeout or None,
@@ -293,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Regular expression matched against the benchmark path; "
              "empty disables exclusion (default: TCA).")
     parser.add_argument(
-        "--venv", type=Path, default=Path(sys.prefix),
+        "--venv", type=Path, default=default_venv(),
         help="Virtual environment containing the tool entry points.")
     parser.add_argument(
         "--launcher", choices=["direct", "uv"], default="direct",
@@ -342,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("no benchmarks matched")
 
     if args.hoax_pythonpath is not None:
-        pythonpath = str(args.hoax_pythonpath)
+        pythonpath = str(args.hoax_pythonpath.expanduser().resolve())
         old = os.environ.get("PYTHONPATH")
         if old:
             pythonpath += os.pathsep + old
