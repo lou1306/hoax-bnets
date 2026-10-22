@@ -4,7 +4,7 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 from random import choice
-from subprocess import PIPE, Popen, check_output
+from subprocess import PIPE, Popen
 
 from .util import parse_args, printout, seed_from_env
 
@@ -30,6 +30,36 @@ def find_jar() -> str:
     return str(jar)
 
 
+def bnet_state_size(fname: str) -> int:
+    """Return the number of components in a .bnet file.
+
+    BioLQM's state size is the number of rule lines.  Counting it here avoids
+    a second JVM solely to discover the output width.  Inputs that occur only
+    on the right-hand side are not separate rules in these benchmarks; the
+    .bnet format used here defines one rule per component.
+    """
+    path = Path(fname)
+    if path.suffix.lower() != ".bnet":
+        raise SystemExit("BioLQM walker only supports .bnet inputs")
+
+    size = 0
+    for line in path.read_text().splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if "," in stripped:
+            target, rest = stripped.split(",", 1)
+        else:
+            target, rest = stripped, ""
+        if target.strip().lower() == "targets" and \
+                rest.split("#", 1)[0].strip().lower() == "factors":
+            continue
+        size += 1
+    if size == 0:
+        raise SystemExit(f"no components found in {path}")
+    return size
+
+
 def main():
     fname, bound = parse_args()
     seed_from_env()
@@ -46,18 +76,20 @@ def main():
             cmd += ["-i", initial]
         return cmd
 
-    # Hack to find size of state vector
-    out = check_output(command(0)).decode().splitlines()[-1]
-    s0 = "".join(choice("01") for _ in range(len(out.strip())))
+    s0 = "".join(choice("01") for _ in range(bnet_state_size(fname)))
 
     tic = datetime.now()
-    biolqm = Popen(command(bound - 1, s0), stdout=PIPE)
-    tee = Popen(["tee", "/dev/stderr"], stdin=biolqm.stdout, stdout=sys.stdout, stderr=PIPE)  # noqa: E501
-    wc = check_output(["wc", "-l"], stdin=tee.stderr).decode().strip()
-    biolqm.wait()
-    tee.wait()
+    biolqm = Popen(command(bound - 1, s0), stdout=PIPE, text=True)
+    lines = 0
+    assert biolqm.stdout is not None
+    for line in biolqm.stdout:
+        sys.stdout.write(line)
+        lines += 1
+    returncode = biolqm.wait()
     toc = datetime.now()
-    printout("biolqm", Path(fname), int(wc), toc - tic)
+    if returncode != 0:
+        sys.exit(returncode)
+    printout("biolqm", Path(fname), lines, toc - tic)
 
 
 if __name__ == "__main__":

@@ -38,4 +38,7 @@ def parse_args():
     except ValueError:
         print("Error: bound must be an integer.")
         usage(1)
+    if bound < 1:
+        print("Error: bound must be at least 1.")
+        usage(1)
     return sys.argv[1], bound

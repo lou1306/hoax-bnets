@@ -18,9 +18,8 @@ def main():
     primes = bnet2primes(fname)
     s = random_state(primes)
     for x in range(1, bound+1):
-        for v in s.values():
-            sys.stdout.write(str(v))
-        sys.stdout.write("\n")
+        sys.stdout.write(
+            "".join("1" if v else "0" for v in s.values()) + "\n")
         if successor_synchronous(primes, s) == s:
             print("Reached a steady state.")
             break
