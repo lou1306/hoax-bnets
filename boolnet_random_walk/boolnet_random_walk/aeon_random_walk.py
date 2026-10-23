@@ -8,7 +8,7 @@ from biodivine_aeon import BooleanNetwork, AsynchronousGraph
 from .util import parse_args, printout, seed_from_env
 
 
-def load_network(fname: str) -> BooleanNetwork:
+def load_network(fname: str, repair_graph: bool = False) -> BooleanNetwork:
     """Load a network, freezing unregulated .bnet inputs as self-loops.
 
     AEON treats variables that occur only on the right-hand side of a .bnet
@@ -16,13 +16,18 @@ def load_network(fname: str) -> BooleanNetwork:
     over all of its assignments, which can make the successor set enormous.
     hoax's .bnet parser instead keeps such variables at their current value;
     do the same here so the two walkers are comparable.
+
+    ``repair_graph`` asks AEON to infer a consistent regulatory graph from
+    the update functions.  This is needed for .bnet models whose source
+    annotations mark regulations as non-essential: .bnet cannot store that
+    information, and AEON otherwise rejects the inferred graph.
     """
     path = Path(fname)
     if path.suffix.lower() != ".bnet":
         return BooleanNetwork.from_file(fname)
 
     text = path.read_text()
-    bn = BooleanNetwork.from_bnet(text)
+    bn = BooleanNetwork.from_bnet(text, repair_graph=repair_graph)
     inputs = [bn.get_variable_name(v) for v in bn.inputs()]
     if not inputs:
         return bn
@@ -44,7 +49,7 @@ def load_network(fname: str) -> BooleanNetwork:
         + "\n".join(f"{name},{name}" for name in to_freeze)
         + "\n"
     )
-    return BooleanNetwork.from_bnet(text)
+    return BooleanNetwork.from_bnet(text, repair_graph=repair_graph)
 
 
 def main():
@@ -53,10 +58,20 @@ def main():
 
     tic = datetime.now()
     bn = load_network(fname)
-    sorted_names = sorted(bn.variable_names())
+    try:
+        graph = AsynchronousGraph(bn)
+    except RuntimeError as exc:
+        # .bnet cannot represent non-essential regulations.  If AEON rejects
+        # the graph inferred from the update functions, infer a valid graph
+        # from the functions instead of losing the benchmark.
+        if (Path(fname).suffix.lower() != ".bnet"
+                or "No update functions satisfy given constraints" not in str(exc)):
+            raise
+        bn = load_network(fname, repair_graph=True)
+        graph = AsynchronousGraph(bn)
 
+    sorted_names = sorted(bn.variable_names())
     s = {name: choice([True, False]) for name in sorted_names}
-    graph = AsynchronousGraph(bn)
     space = graph.mk_subspace(s)
     for x in range(1, bound+1):
         sys.stdout.write("".join("1" if s[x] else "0" for x in sorted_names))
