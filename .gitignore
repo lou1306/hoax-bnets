@@ -179,3 +179,7 @@ results
 # BioLQM runtime dependencies, referenced by the jar manifest.
 !boolnet_random_walk/boolnet_random_walk/jars/biolqm/lib/
 !boolnet_random_walk/boolnet_random_walk/jars/biolqm/lib/**
+
+# Local conda-forge R toolchain used only to run the BoolNet (R) reference
+# evaluation (kept on the `boolnet-reference` branch).  Never commit it.
+rboolnet-env/
