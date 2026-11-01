@@ -25,7 +25,6 @@ biolqm = "boolnet_random_walk.biolqm_random_walk:main"
 hoaxbn = "boolnet_random_walk.hoax_random_walk:main"
 plot_data = "boolnet_random_walk.plot:main"
 bnet_stats = "boolnet_random_walk.bnet_stats:main"
-hoax_cache = "boolnet_random_walk.hoax_cache:main"
 bnet2pbn = "boolnet_random_walk.bnet2pbn:main"
 wall-timing = "boolnet_random_walk.wall_timing:main"
 
@@ -40,7 +39,7 @@ boolnet_random_walk = [
 ]
 
 [tool.uv.sources]
-hoax-hoa-executor = { git = "https://github.com/lou1306/hoax", branch = "sympy" }
+hoax-hoa-executor = { git = "https://github.com/lou1306/hoax", branch = "bnets" }
 bnet2hoa = { git = "https://github.com/lou1306/bnet2hoa.git", branch = "master" }
 
 [dependency-groups]

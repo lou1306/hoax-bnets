@@ -84,8 +84,4 @@ for bnet in $BNETS; do
             bash $script $bnet $LENGTH > /dev/null
         done
     done
-    if [ -z "$HOAX_BN" ]; then
-        echo "Running hoax_cache on $bnet ($run/$RUNS)"
-        uv run hoax_cache $bnet $LENGTH $RUNS > /dev/null
-    fi
 done

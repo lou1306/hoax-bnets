@@ -314,9 +314,9 @@ def main(argv: list[str] | None = None) -> int:
         "--seed-base", type=int, default=100000,
         help="Seed = seed_base + run index.")
     parser.add_argument(
-        "--exclude", default="TCA",
+        "--exclude", default="",
         help="Regular expression matched against the benchmark path; "
-             "empty disables exclusion (default: TCA).")
+             "empty disables exclusion (default: empty).")
     parser.add_argument(
         "--venv", type=Path, default=default_venv(),
         help="Virtual environment containing the tool entry points.")
@@ -352,10 +352,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.benchmarks:
         for pattern in args.benchmarks:
             text = str(pattern)
-            if any(char in text for char in "*?["):
-                paths.extend(Path(path) for path in sorted(glob.glob(text)))
-            elif pattern.is_dir():
+            if pattern.is_dir():
                 paths.extend(sorted(pattern.rglob("*.bnet")))
+            elif pattern.is_file():
+                paths.append(pattern)
+            elif any(char in text for char in "*?["):
+                paths.extend(Path(path) for path in sorted(glob.glob(text)))
             else:
                 paths.append(pattern)
     else:

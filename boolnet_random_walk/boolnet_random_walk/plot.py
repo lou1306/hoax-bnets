@@ -38,7 +38,6 @@ PRETTY_TOOL_NAMES = {
     "boolnet": "BoolNet",
     "hoax-old": r"$\textsc{Hoax}_\textsc{old}$",
     "hoax": r"$\textsc{Hoax}_\textsc{AllSAT}$",
-    "hoax_cache": r"$\textsc{Hoax}_\textsc{AllSAT}^\textit{cache}$",
     "hoaxbn": r"$\textsc{Hoax}_\textsc{BN}$",
     "hoaxbn-stutter": r"$\textsc{Hoax}_\textsc{BN}^\textit{stutter}$",
     "hoaxbn-async": r"$\textsc{Hoax}_\textsc{BN}^\textit{async}$",
@@ -56,7 +55,6 @@ SHORT_TOOL_NAMES = {
     PRETTY_TOOL_NAMES["boolnet"]: r"$\mathsf{Bn}$",
     PRETTY_TOOL_NAMES["hoax-old"]: r"$\mathsf{Ho}$",
     PRETTY_TOOL_NAMES["hoax"]: r"$\mathsf{Hx}$",
-    PRETTY_TOOL_NAMES["hoax_cache"]: r"$\mathsf{Hc}$",
     PRETTY_TOOL_NAMES["hoaxbn"]: r"$\mathsf{Hb}$",
     PRETTY_TOOL_NAMES["hoaxbn-stutter"]: r"$\mathsf{Hb}_\textsc{s}$",
     PRETTY_TOOL_NAMES["hoaxbn-async"]: r"$\mathsf{Hb}_\textsc{a}$",
@@ -250,8 +248,8 @@ def main():
     models = sorted(set(df["model"].values.tolist()))
     models = [m for m in models
               if any(x in m for x in [
-                  "apoptosis", "cellcycle", "pancreatic", "yeast",
-                  "hematopoiesis", "oxidative"])]
+                  "apoptosis", "cell-cycle", "pancreatic", "yeast",
+                  "hematopoiesis"])]
 
     df = df[df["model"].isin(models)]
 
