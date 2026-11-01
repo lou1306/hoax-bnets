@@ -183,3 +183,5 @@ results
 # Local conda-forge R toolchain used only to run the BoolNet (R) reference
 # evaluation (kept on the `boolnet-reference` branch).  Never commit it.
 rboolnet-env/
+other_benchmarks/
+
