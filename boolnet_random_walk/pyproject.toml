@@ -9,7 +9,7 @@ dependencies = [
     "bnet2hoa>=0.3.1",
     "fastrand>=3.0.8",
     "hoax-hoa-executor",
-    "maboss>=0.8.12",
+    "maboss>=0.8.17",
     "pyboolnet>=3.0.16",
     "seaborn>=0.13.2",
 ]
@@ -17,10 +17,7 @@ dependencies = [
 [project.scripts]
 pbn = "boolnet_random_walk.pyboolnet_mixed:main"
 pbn-async = "boolnet_random_walk.pyboolnet_random_walk:main"
-rbn = "boolnet_random_walk.boolnet_random_walk:main"
 aeon = "boolnet_random_walk.aeon_random_walk:main"
-assa = "boolnet_random_walk.assa_random_walk:main"
-pymaboss = "boolnet_random_walk.maboss_random_walk:main"
 biolqm = "boolnet_random_walk.biolqm_random_walk:main"
 hoaxbn = "boolnet_random_walk.hoax_random_walk:main"
 plot_data = "boolnet_random_walk.plot:main"
@@ -33,6 +30,7 @@ package = true
 
 [tool.setuptools.package-data]
 boolnet_random_walk = [
+    "jars/assa/*.jar",
     "jars/biolqm/*.jar",
     "jars/biolqm/LICENSE",
     "jars/biolqm/lib/*.jar",

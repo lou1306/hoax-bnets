@@ -94,7 +94,7 @@ requires-dist = [
     { name = "bnet2hoa", git = "https://github.com/lou1306/bnet2hoa.git?branch=master" },
     { name = "fastrand", specifier = ">=3.0.8" },
     { name = "hoax-hoa-executor", git = "https://github.com/lou1306/hoax?branch=bnets" },
-    { name = "maboss", specifier = ">=0.8.12" },
+    { name = "maboss", specifier = ">=0.8.17" },
     { name = "pyboolnet", specifier = ">=3.0.16" },
     { name = "seaborn", specifier = ">=0.13.2" },
 ]
@@ -125,18 +125,28 @@ wheels = [
 
 [[package]]
 name = "cmaboss"
-version = "1.0.0b31"
+version = "1.0.0b34"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4e/56/42aac505aea342e7f946e5ef59feeb7d7ae0afed959ffdc13952b03cf8d5/cmaboss-1.0.0b31-cp314-cp314-macosx_13_0_x86_64.whl", hash = "sha256:e138cefbc68f535210b83e253277d463c76adb57d6a2a86534ee73f44d71e94b", size = 9622056, upload-time = "2025-10-18T05:36:24.229Z" },
-    { url = "https://files.pythonhosted.org/packages/2e/db/6adbbb92de321b4026c5b9944f1fe9120aa6eea19b405468dc1df29f6595/cmaboss-1.0.0b31-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:012dacf0d19d628a2c9b42e05afac751303588ea1aaf48a8042d7de8ed82d0e1", size = 8975408, upload-time = "2025-10-18T05:28:28.982Z" },
-    { url = "https://files.pythonhosted.org/packages/14/8d/63027f2c60903e5034cf4bb38d55e77a1aec12368783200855ff6379db14/cmaboss-1.0.0b31-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:5ba9b7ffe57ba34faa9e2426c2450529785496ad8a4232f1c11b0865d19b7cad", size = 13843253, upload-time = "2025-10-18T02:33:37.674Z" },
-    { url = "https://files.pythonhosted.org/packages/37/cf/e117d45e9fbe686ceb4de21c0bd777aad95f531df55d6860c393ff6d3fde/cmaboss-1.0.0b31-cp314-cp314-win32.whl", hash = "sha256:ed17e466abeb84825aa21571767788d1688e5617b82420de5f5668e3aa3df995", size = 3812883, upload-time = "2025-10-18T03:40:59.862Z" },
-    { url = "https://files.pythonhosted.org/packages/85/1d/38fd90f282897ab38be884ded0bf5feaced3a706ad7300fe8d4e39d630d9/cmaboss-1.0.0b31-cp314-cp314-win_amd64.whl", hash = "sha256:33e85b2f0a69c3e2edb8566ae1cf793684398340ef6b088e53aadff63107aa4c", size = 4255690, upload-time = "2025-10-18T03:21:35.411Z" },
-    { url = "https://files.pythonhosted.org/packages/be/1a/175a161b47451f5e5188d1e59b9558b79aa41b5f34825b801a62926d0d88/cmaboss-1.0.0b31-cp314-cp314t-macosx_13_0_x86_64.whl", hash = "sha256:aa85c1d3597c9a5bf08f9892c880d78f82e64302e45a4c2527a7b20b48fe61d7", size = 9625271, upload-time = "2025-10-18T05:36:26.143Z" },
-    { url = "https://files.pythonhosted.org/packages/58/fc/367b58d3c1bd902edb03ed409b8f54d575c149a1d676f76e50e0ba63859b/cmaboss-1.0.0b31-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:4ac4fba320fc79ce0ff0e3ce5963faec686f678682d172eabdcbb22ef9764934", size = 13847533, upload-time = "2025-10-18T02:33:39.843Z" },
-    { url = "https://files.pythonhosted.org/packages/c3/3b/330628c826ceede1954ac8ed056f532c3dac7c9754b2637d31ba930c6c3a/cmaboss-1.0.0b31-cp314-cp314t-win32.whl", hash = "sha256:cd8cc2b9b498838c822fdfcd292b1714b96594b875b24ae701df938e052c16ce", size = 3817859, upload-time = "2025-10-18T03:41:01.105Z" },
-    { url = "https://files.pythonhosted.org/packages/87/42/c37064b23564296119700aae21ebc43e7e6d2c99e15dea56cdbecda97453/cmaboss-1.0.0b31-cp314-cp314t-win_amd64.whl", hash = "sha256:75942ec159b446aa15e1b1353e6526caa0ebf1fb15faaf04593096f05c6735cb", size = 4263847, upload-time = "2025-10-18T03:21:36.57Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/a3/ff59a78c48fa0f45ad03c3b61f8093885aeb2383507e23999b6c6671773f/cmaboss-1.0.0b34-cp314-cp314-macosx_13_0_x86_64.whl", hash = "sha256:a549ebdf0197bc46791f1d5dac62c7340a6ebaddd29548fb0eaf07891ef7d62d", size = 9623282, upload-time = "2026-10-23T23:55:36.616Z" },
+    { url = "https://files.pythonhosted.org/packages/99/7a/ea4c1371dfcb7589ac3c0398d3c6f12d5bbff333c1f584e5c2686de67c13/cmaboss-1.0.0b34-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:c6efcafb480b839c357b5c53ab46f4d62635a4c49aaf3c7d3500083a229a6b9e", size = 9216410, upload-time = "2026-10-24T00:49:24.544Z" },
+    { url = "https://files.pythonhosted.org/packages/36/75/2655d220e8deb3d502ed73257817e158f2dd2edaccf3d1c0685038a4546f/cmaboss-1.0.0b34-cp314-cp314-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:de5650ac8626defe485839ef84248a6ee27809421526fef7c3a951d52977ffe4", size = 14247688, upload-time = "2026-10-23T20:46:00.835Z" },
+    { url = "https://files.pythonhosted.org/packages/b3/25/455b8618c85f02856596e489cdbf3a29b51741875528f91cdb808f844bd3/cmaboss-1.0.0b34-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:fa281421793ef7ceaf9249d47a0d4c240f12d1a84496fd644c370cd07348bf2f", size = 14115723, upload-time = "2026-10-23T20:50:37.589Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/80/3112b3e3cbc5547da674290009e0ef73defde100fa60bd095eed7c505a8d/cmaboss-1.0.0b34-cp314-cp314-win_amd64.whl", hash = "sha256:015105106ff122de6906ec632d19f56f4550cade4bae47694cad7895eaf658bc", size = 4337151, upload-time = "2026-10-23T21:07:57.943Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/c7/447299906f94f42e67948a88642f6ceeecf56ea361d2e4bfba03e4a74c4a/cmaboss-1.0.0b34-cp314-cp314t-macosx_13_0_x86_64.whl", hash = "sha256:59ef592af32e1d1d0ffe7332d4a0b07bd278ab54fd5d2a769548011b288cfafb", size = 9631991, upload-time = "2026-10-23T23:55:38.636Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/24/0111be6f9aec7df29957a3e319328bb606d5b0b3901ce7969da60eb9c37d/cmaboss-1.0.0b34-cp314-cp314t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:95ab6166d96505cacb44d03953a07ea7786fa74199f497d41261f50e226e4739", size = 14252108, upload-time = "2026-10-23T20:46:03.128Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/2c/5c4096b3a68bc28579bfbe4601969e5edb0a97b01656a96e701fb27c4bce/cmaboss-1.0.0b34-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:6b06396aff8efa5855f92f1fcb9aad42bafead111d5832c65f0b488e1ac5498d", size = 14121122, upload-time = "2026-10-23T20:50:39.986Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/e0/74ea514bfd6c432d14b6fb17dbe32332d633122a762f402461e7b71eb5cd/cmaboss-1.0.0b34-cp314-cp314t-win_amd64.whl", hash = "sha256:6dbd1cb7b7c4428d8584624a7ac92dbf4294726779ca262c7ddfda8d555ffa2b", size = 4354016, upload-time = "2026-10-23T21:07:58.988Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/7b/75419b46417d597e4a3d6c1789b1078ea4d59c1518d4c17771a639260f67/cmaboss-1.0.0b34-cp315-cp315-macosx_13_0_x86_64.whl", hash = "sha256:7ffd87d312dc63fdd44048466c6888e622d424b16337753394c75328513f3d37", size = 9623323, upload-time = "2026-10-23T23:55:40.208Z" },
+    { url = "https://files.pythonhosted.org/packages/da/06/083946a6d759bfd9f5820dd6a06d2a45b708a7a53c4ac569546d31adc4d5/cmaboss-1.0.0b34-cp315-cp315-macosx_14_0_arm64.whl", hash = "sha256:4f51fb3e0c967c48ed98cfc02fe1f1c33d47b870b74d1fa90254e851e0c6ad18", size = 9216226, upload-time = "2026-10-24T00:49:31.041Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/80/b86e1821526a7d71b61e5d08ad4524d5c155f75d6818548f573066eb7269/cmaboss-1.0.0b34-cp315-cp315-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:917e69f3604e1f6b88994414f0ab12d48e0afe0e312b87756a06fcdd84ab157f", size = 14247672, upload-time = "2026-10-23T20:46:05.522Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/23/8efc4d527cc262dbafb5f70ce0e6c4bf1c1892cff70d652022d8cab9db10/cmaboss-1.0.0b34-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:9cb8ab0eff84c7dde5b168c0c02340931fea6cfcc249b6c7c9f154ffb91b39e9", size = 14115718, upload-time = "2026-10-23T20:50:42.251Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/b5/53e83e838da8b9538d74551b5bd8cec73a2916d13d6044bcff1d5bc94988/cmaboss-1.0.0b34-cp315-cp315-win_amd64.whl", hash = "sha256:755e895a6f8a6e438656084c5841c00520107f7b0cab43baf196df1ef9b8bdc4", size = 4337919, upload-time = "2026-10-23T21:08:00.176Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/34/7a23e47c00d76bd899bb5cf3e0c43a3ce3fb200b5f68f3cfa01f1d664268/cmaboss-1.0.0b34-cp315-cp315t-macosx_13_0_x86_64.whl", hash = "sha256:a3f16d8c95f19241bb55a897f4fe0f3cda73432b9960b69aeb2ec8a043355143", size = 9631011, upload-time = "2026-10-23T23:55:41.921Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/6b/2174fa857b1b8f2bd65f64d5fbd8831ba287233e80d311541299d3a62771/cmaboss-1.0.0b34-cp315-cp315t-macosx_14_0_arm64.whl", hash = "sha256:08fbaddae535ea816bcaa808b7be575a571e440cc669770f2bc66863fba5366d", size = 9223184, upload-time = "2026-10-24T00:49:32.768Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/18/416124a00135c5657c078f4211c59d669bfa9d8809557a139e6018c61e8d/cmaboss-1.0.0b34-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:eb17c8812036ca646e8fe9ec74953cf56792fde5e1ce99e8452dba199403f8f8", size = 14259155, upload-time = "2026-10-23T20:46:07.577Z" },
+    { url = "https://files.pythonhosted.org/packages/16/ac/18c328d6838aea4522cb8120e8c3ea548973b932cb60e6ea2ab18ad329c6/cmaboss-1.0.0b34-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:fdf5b16f015a98bb5746e694e2402cd13894509c756c82c340ffa22f3587824f", size = 14126990, upload-time = "2026-10-23T20:50:44.654Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/64/ed14817da2f7298d05acd10a6f90993b339eec56773c7af729a3729c369e/cmaboss-1.0.0b34-cp315-cp315t-win_amd64.whl", hash = "sha256:7690f46447152c30ccb36105c048d0ad578c642937cab0f466437659bfff98df", size = 4353946, upload-time = "2026-10-23T21:08:01.58Z" },
 ]
 
 [[package]]
@@ -317,7 +327,7 @@ wheels = [
 [[package]]
 name = "hoax-hoa-executor"
 version = "0.1.6"
-source = { git = "https://github.com/lou1306/hoax?branch=bnets#cbeb56629aa7187f9afd788b9cd526ac733cd2a0" }
+source = { git = "https://github.com/lou1306/hoax?branch=bnets#3108deaa1b5b343902764a5c327bfd173bfa739d" }
 dependencies = [
     { name = "cachetools" },
     { name = "fastrand" },
@@ -485,7 +495,7 @@ wheels = [
 
 [[package]]
 name = "maboss"
-version = "0.8.12"
+version = "0.8.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cmaboss" },
@@ -497,9 +507,9 @@ dependencies = [
     { name = "pyparsing" },
     { name = "scikit-learn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/94/79/bd9e10416b7d5f18af734ec2812666296aa7c35143fb973aec5800b73079/maboss-0.8.12.tar.gz", hash = "sha256:10868869907898dd96c70ca32387dd1bbaefa17e4d493c52ea98fd88802fa346", size = 79298, upload-time = "2025-09-03T16:36:05.313Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/9e/953a19afd82223813df46b59dec901689aa190155f73584dfcb05917c0ae/maboss-0.8.17.tar.gz", hash = "sha256:6529090b961f43b20bee7a934ee1c33023d6128c2fdf448ab76e32fb25527a56", size = 112957, upload-time = "2026-10-24T07:38:01.412Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d3/5c/bfb9583c37060fe79aefc2f10a285cb72d875ee3dce5986641c03a043b2e/maboss-0.8.12-py3-none-any.whl", hash = "sha256:237190f74d7349ddd5dc1077e9efc560cc58e1a1898e471c9fd997ae4fe295b9", size = 77637, upload-time = "2025-09-03T16:36:04.406Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/1b/2bbcc515591a779a3dab585016fb570378df010a01be9476040200a03c61/maboss-0.8.17-py3-none-any.whl", hash = "sha256:67fc60edc47fed46888368f3183ad0662b972cab8e9adf8cd12806dfac21fd0f", size = 113685, upload-time = "2026-10-24T07:38:00.207Z" },
 ]
 
 [[package]]
