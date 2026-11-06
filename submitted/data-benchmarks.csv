@@ -1,0 +1,10 @@
+name,variables,inputs,avg_degree,max_degree,avg_betweenness,max_betweenness
+breast-cancer-bt549,117,8,4.47,24,0.02,0.31
+breast-cancer-mdamb231,117,7,4.58,20,0.02,0.25
+budding-yeast-cell-cycle,18,0,6.11,15,0.06,0.33
+epithelial,183,0,6.58,27,0.01,0.12
+immune-system,164,13,5.88,32,0.01,0.17
+mammalian-cell-cycle,10,1,6.50,11,0.07,0.19
+merge-hematopoiesis,18,0,8.00,18,0.06,0.36
+pancreatic-cancer-reduced,22,5,4.59,9,0.07,0.27
+tournier-apoptosis,12,1,4.42,7,0.07,0.22

@@ -1,0 +1,10 @@
+tier,network,|B|,cases,definitive,definitive_rate,correct,wrong,agreement,inconclusive,indeterminate,resource_limit,backend_unavailable,res_time,res_bdd_nodes,res_bdd_memory,res_sccs,res_iterations,expected_indeterminate,cones,setup_ms,case_ms,total_ms,median_ms,max_ms
+small,budding-yeast-cell-cycle,18,170,170,1.0000,170,0,1.0000,0,0,0,0,0,0,0,0,0,0,1,728.881,2033.856,2762.737,2.255,293.838
+small,mammalian-cell-cycle,10,140,140,1.0000,140,0,1.0000,0,0,0,0,0,0,0,0,0,0,2,5.571,11.796,17.367,0.003,0.585
+small,merge-hematopoiesis,18,172,172,1.0000,172,0,1.0000,0,0,0,0,0,0,0,0,0,0,2,288.033,3.888,291.921,0.018,0.158
+small,pancreatic-cancer-reduced,22,186,186,1.0000,186,0,1.0000,0,0,0,0,0,0,0,0,0,0,16,205.206,11.764,216.970,0.046,0.629
+small,tournier-apoptosis,12,148,148,1.0000,148,0,1.0000,0,0,0,0,0,0,0,0,0,0,2,6.468,8.338,14.806,0.003,0.601
+large,breast-cancer-bt549,117,259,21,0.0811,,,,0,0,238,0,0,0,238,0,0,,10,3354.871,0.891,3355.762,0.002,0.081
+large,breast-cancer-mdamb231,117,259,24,0.0927,,,,0,0,235,0,0,0,235,0,0,,37,16646.547,1.247,16647.794,0.002,0.079
+large,epithelial,183,391,0,0.0000,,,,0,0,391,0,0,0,391,0,0,,8,3808.802,0.914,3809.716,0.002,0.013
+large,immune-system,164,353,96,0.2720,,,,0,0,257,0,0,0,257,0,0,,47,10644.718,175.618,10820.336,0.002,31.872
