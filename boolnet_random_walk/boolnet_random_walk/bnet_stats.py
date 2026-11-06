@@ -1,4 +1,3 @@
-from pathlib import Path
 import sys
 
 # from pyboolnet.file_exchange import bnet2primes
@@ -7,13 +6,11 @@ from networkit import Graph
 from networkit.centrality import Betweenness
 import sympy
 
+from .names import canonical_from_path
+
 
 def name_of(file: str) -> str:
-    name = Path(file).stem
-    if name == "model":
-        name = Path(file).parent.name.split("__")[-1]
-        name = name.lower().replace("[", "").replace("]", "")
-    return name
+    return canonical_from_path(file)
 
 
 def main():
@@ -22,13 +19,19 @@ def main():
         sys.exit(1)
 
     files = sorted(sys.argv[1:], key=name_of)
-    print("name,variables,inputs,avg_degree,max_degree,avg_betweenness")
+    print("name,variables,inputs,avg_degree,max_degree,avg_betweenness,"
+          "max_betweenness")
 
     for file in files:
         functions, symbols = bnet2sympy(file)
-        inputs = [
-            s for s in symbols
-            if functions.get(s) in [sympy.true, sympy.false, s]]
+        # Inputs are either free symbols (right-hand side only, no update
+        # function) or symbols with an explicit constant/identity update.
+        free_inputs = [s for s in symbols if s not in functions]
+        explicit_inputs = [
+            s for s in functions
+            if functions[s] in (sympy.true, sympy.false, s)]
+        inputs = set(free_inputs) | set(explicit_inputs)
+        variables = len(symbols)
         g = Graph()
         sym2int = {}
         for s in symbols:
@@ -42,6 +45,6 @@ def main():
         avg_degree = sum(degrees) / len(degrees)
         btw = Betweenness(g, normalized=True).run().scores()
 
-        print(f"{name_of(file)},{len(functions)},{len(inputs)},"
+        print(f"{name_of(file)},{variables},{len(inputs)},"
               f"{avg_degree:.2f},{max(degrees)},{sum(btw)/len(btw):.2f},"
               f"{max(btw):.2f}")

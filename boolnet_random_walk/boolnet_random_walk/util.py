@@ -6,6 +6,8 @@ from pathlib import Path
 
 import fastrand
 
+from .names import canonical_from_path
+
 
 def usage(code: int = 0):
     print(f"Usage: {Path(sys.argv[0]).stem} <bnet> <bound>")
@@ -21,11 +23,8 @@ def seed_from_env() -> None:
 
 
 def printout(tool: str, fname: Path, steps: int, time: datetime.timedelta):
-    name = fname.stem
-    if fname.stem == "model":
-        name = fname.parent.name.split("__")[-1]
-        name = name.lower().replace("[", "").replace("]", "")
-    print(f"{tool},{name},{steps},{time}", file=sys.stderr)
+    print(f"{tool},{canonical_from_path(fname)},{steps},{time}",
+          file=sys.stderr)
 
 
 def parse_args():

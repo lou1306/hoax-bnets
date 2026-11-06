@@ -1,1 +1,2 @@
+recursive-include boolnet_random_walk/jars/assa *
 recursive-include boolnet_random_walk/jars/biolqm *

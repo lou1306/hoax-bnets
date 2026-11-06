@@ -6,32 +6,28 @@ with an application to Boolean networks".
 
 ## Structure
 
-* `benchmarks`: Boolean network used in the experimental evaluation
-* `boolnet_random_walk`: Python package used to perform most experiments
-* `README.md`: This file
-* `run-experiments.sh`: Main replication script, see "Running the simulations" below
-* `scripts`: Additional scripts and software needed for the experiments
-* `submitted`: Figures and data used in the manuscript
+* `benchmarks`: Boolean networks used in the experimental evaluation
+* `boolnet_random_walk`: Python package with the comparison walkers and the
+  wall-clock harness
+* `validation`: V3 CTMC, Inf/Fin monitor, and 3-tool performance scripts
+* `submitted`: figures and data used in the manuscript
+* `run-wall-timing.sh`: wall-clock timing harness
+* `README.md`: this file
 
 ## Dependencies
 
-This replication package requires: 
-
 * `BNetToPrime` (https://github.com/xstreck1/BNetToPrime/releases/tag/v1.0.0)
-(for `pyboolnet` and `hoax`)
-* Java 11 or newer (for `assa-PBN` and `bioLQM`)
-* R (for `boolnet`)
-* `uv` (for managed Python environments, scripts, and all other tools)
+  on `PATH` (for PyBoolNet)
+* Java 11 or newer (for BioLQM and ASSA-PBN)
+* `uv` (for managed Python environments and all other tools)
 
 ## Setup
 
 From the root folder of the repository, run:
 
 ```bash
-mkdir results
 cd boolnet_random_walk
-uv sync --refresh
-uv lock
+uv sync
 ```
 
 ## Generating tables and figures
@@ -40,51 +36,53 @@ uv lock
 
 ```bash
 cd boolnet_random_walk
-uv run bnet_stats ../benchmarks/**/*.bnet
+uv run bnet_stats ../benchmarks/**/*.bnet > ../submitted/data-benchmarks.csv
 
 # Or, if the shell does not support **:
-find ../benchmarks -iname "*.bnet" | xargs uv run bnet_stats
+find ../benchmarks -iname "*.bnet" | xargs uv run bnet_stats \
+  > ../submitted/data-benchmarks.csv
 ```
 
-### Running the simulations
+The `variables` column counts all variables, including inputs. The `inputs`
+column is the subset of variables that are inputs, including free inputs
+(right-hand-side-only symbols) and inputs with an explicit constant or
+identity update rule.
 
-As a smoke test, from the root folder of the repository, run
+### Wall-clock timings
+
+The timing experiments use `run-wall-timing.sh`, which times complete child
+processes and separates fixed startup cost from the per-step cost. From the
+repository root:
 
 ```bash
-./run-experiments.sh 1 2> results/data.csv
+./run-wall-timing.sh --tools aeon biolqm pbn pbn-async hoaxbn-async hoaxbn \
+  --runs 400 --target-long 100 --bound 10000 --seed-base 200000 \
+  --out results/timing-all.raw.csv \
+  --summary submitted/timing-all-summary.csv
 ```
 
-This will run 1 simulation of max. 10,000 steps each, with
-every tool, and save results in a file `results/data.csv`.
+See `boolnet_random_walk/README.md` for the protocol and output format.
 
-The script runs simulations one by one.
-Therefore, obtaining a significant number of simulations this way (e.g., 1,000
-as in the manuscript) might be very time-consuming.
-If the machine has enough hardware resources, multiple instances of the script
-may run side by side, provided that they write to different files.
-For instance, to run four batches of 250 simulations (per tool) each:
+### Plots
 
 ```bash
-./run-experiments.sh 250 2> results/data-1.csv &
-./run-experiments.sh 250 2> results/data-2.csv &
-./run-experiments.sh 250 2> results/data-3.csv &
-./run-experiments.sh 250 2> results/data-4.csv
+boolnet_random_walk/.venv/bin/plot_data \
+  --out-dir submitted/fig/timing-all results/timing-all.raw.csv
 ```
 
-For wall-clock performance measurements use `./run-wall-timing.sh`, which
-times complete child processes and separates fixed startup cost from the
-per-step cost; see `boolnet_random_walk/README.md` for the protocol and
-output format.
+### Validation
 
-### Generating plots
-
-Assuming the data is in `<repository dir>/results`:
+The V3, Inf/Fin monitor, and 3-tool CTMC scripts and their outputs are
+documented in `validation/README.md`. From the repository root:
 
 ```bash
-cd boolnet_random_walk
-uv run plot_data ../results/*.csv
+boolnet_random_walk/.venv/bin/python -m validation.ctmc
+boolnet_random_walk/.venv/bin/python -m validation.plot_ctmc
+boolnet_random_walk/.venv/bin/python -m validation.inf_monitor
+boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor
+boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
+boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
 
-Plots will be generated and placed in `/results/fig`.
-To regenerate the plots exactly as they appear in the manuscript, please use
-the `csv` files in the `submitted` directory
+To regenerate the plots exactly as they appear in the manuscript, use the
+`csv` files and figures in the `submitted` directory.

@@ -327,7 +327,7 @@ wheels = [
 [[package]]
 name = "hoax-hoa-executor"
 version = "0.1.6"
-source = { git = "https://github.com/lou1306/hoax?branch=bnets#3108deaa1b5b343902764a5c327bfd173bfa739d" }
+source = { git = "https://github.com/lou1306/hoax?branch=bnets#b0df984f367b2c7c071b33a1f809968592f9bd19" }
 dependencies = [
     { name = "cachetools" },
     { name = "fastrand" },

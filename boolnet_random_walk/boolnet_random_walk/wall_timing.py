@@ -1,9 +1,8 @@
 """Externally timed Boolean-network walk benchmarks.
 
-The normal ``run-experiments.sh`` workflow trusts the timers printed by each
-walker.  Those timers exclude interpreter/JVM startup and, for BioLQM, used to
-exclude a second JVM used only to discover the state length.  This module
-measures the whole child process instead:
+The walkers print their own timers, but those exclude interpreter/JVM startup
+and, for BioLQM, used to exclude a second JVM used only to discover the state
+length.  This module measures the whole child process instead:
 
 * every run is a fresh process, launched through the tool's entry point;
 * stdout is discarded and stderr is captured only to read the walker summary;
@@ -26,14 +25,13 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+from .names import canonical_from_path, canonical_name
+
 SUMMARY_RE = re.compile(
     r"^(?P<tool>[^,]+),(?P<model>[^,]+),(?P<steps>\d+),(?P<elapsed>.+)$")
 
-TOOL_ALIASES = {
-    "pbn": "pbn",
-    "pbn-async": "pbn-async",
-    "rbn": "rbn",
-    "boolnet": "rbn",
+SUPPORTED_TOOLS = {
+    "aeon", "biolqm", "pbn", "pbn-async", "hoaxbn", "hoaxbn-async",
 }
 
 RAW_FIELDS = [
@@ -83,42 +81,17 @@ def parse_summary(stderr: str) -> dict[str, str] | None:
     return None
 
 
-def weight_args(weights: list[str]) -> list[str]:
-    args: list[str] = []
-    for weight in weights:
-        args += ["--weight", weight]
-    return args
-
-
-def tool_args(tool: str, bnet: Path, bound: int,
-              weights: list[str]) -> list[str]:
-    wargs = weight_args(weights)
-    if tool == "hoaxbn":
-        return [str(bnet), str(bound), *wargs]
-    if tool == "hoaxbn-stutter":
-        return [str(bnet), str(bound), "--stutter", *wargs]
+def command_for(tool: str, venv: Path, bnet: Path, bound: int) -> list[str]:
+    args = [str(bnet.resolve()), str(bound)]
     if tool == "hoaxbn-async":
-        return [str(bnet), str(bound), "--async"]
-    if tool == "hoaxbn-async-weighted":
-        return [str(bnet), str(bound), "--async-weighted", *wargs]
-    return [str(bnet), str(bound)]
-
-
-def command_for(tool: str, venv: Path, bnet: Path, bound: int,
-                weights: list[str], launcher: str) -> list[str]:
-    tool = TOOL_ALIASES.get(tool, tool)
-    args = tool_args(tool, bnet.resolve(), bound, weights)
+        args.append("--async")
     executable = "hoaxbn" if tool.startswith("hoaxbn") else tool
-    if launcher == "uv":
-        return ["uv", "run", "--no-sync", executable, *args]
     return [str(venv / "bin" / executable), *args]
 
 
-def run_command(command: list[str], seed: int, timeout: float,
-                extra_env: dict[str, str],
-                cwd: Path | None = None) -> dict[str, object]:
+def run_command(command: list[str], seed: int,
+                timeout: float) -> dict[str, object]:
     env = os.environ.copy()
-    env.update(extra_env)
     env["WALK_SEED"] = str(seed)
     env["HOAX_SEED"] = str(seed)
 
@@ -131,7 +104,6 @@ def run_command(command: list[str], seed: int, timeout: float,
             text=True,
             errors="replace",
             env=env,
-            cwd=cwd,
             timeout=timeout or None,
             check=False,
         )
@@ -165,12 +137,8 @@ def run_command(command: list[str], seed: int, timeout: float,
 
 def model_name(summary: dict[str, str] | None, path: Path) -> str:
     if summary is not None:
-        return summary["model"]
-    name = path.stem
-    if name == "model":
-        name = path.parent.name.split("__")[-1]
-        name = name.lower().replace("[", "").replace("]", "")
-    return name
+        return canonical_name(summary["model"])
+    return canonical_from_path(path)
 
 
 def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
@@ -321,12 +289,6 @@ def main(argv: list[str] | None = None) -> int:
         "--venv", type=Path, default=default_venv(),
         help="Virtual environment containing the tool entry points.")
     parser.add_argument(
-        "--launcher", choices=["direct", "uv"], default="direct",
-        help="Launch tools directly or through 'uv run --no-sync'.")
-    parser.add_argument(
-        "--weight", action="append", default=[], metavar="KEY=VALUE",
-        help="Weight override passed to hoaxbn weighted modes.")
-    parser.add_argument(
         "--hoax-pythonpath", type=Path, default=None,
         help="Prepend this local hoax checkout to PYTHONPATH.")
     parser.add_argument(
@@ -347,6 +309,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--runs must be at least 1")
     if args.target_long is not None and args.target_long < 1:
         parser.error("--target-long must be at least 1")
+    unknown = sorted(set(args.tools) - SUPPORTED_TOOLS)
+    if unknown:
+        parser.error(f"unsupported tool(s): {', '.join(unknown)}")
 
     paths: list[Path] = []
     if args.benchmarks:
@@ -377,9 +342,6 @@ def main(argv: list[str] | None = None) -> int:
             pythonpath += os.pathsep + old
         os.environ["PYTHONPATH"] = pythonpath
 
-    extra_env = {}
-    child_cwd = (repo_root() / "boolnet_random_walk"
-                 if args.launcher == "uv" else None)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
     print(f"Timing {len(paths)} benchmarks, {len(args.tools)} tools, "
@@ -393,14 +355,10 @@ def main(argv: list[str] | None = None) -> int:
 
         def measure(bnet: Path, run: int, tool: str) -> dict:
             seed = args.seed_base + run
-            fixed_cmd = command_for(
-                tool, args.venv, bnet, 1, args.weight, args.launcher)
-            long_cmd = command_for(
-                tool, args.venv, bnet, args.bound, args.weight,
-                args.launcher)
+            fixed_cmd = command_for(tool, args.venv, bnet, 1)
+            long_cmd = command_for(tool, args.venv, bnet, args.bound)
             print(f"[{run}/{args.runs}] {tool} {bnet}", file=sys.stderr)
-            fixed = run_command(
-                fixed_cmd, seed, args.timeout, extra_env, child_cwd)
+            fixed = run_command(fixed_cmd, seed, args.timeout)
             fixed_summary = fixed["summary"]
             fixed_steps = (
                 int(fixed_summary["steps"])
@@ -408,8 +366,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.bound == 1:
                 total = fixed
             else:
-                total = run_command(
-                    long_cmd, seed, args.timeout, extra_env, child_cwd)
+                total = run_command(long_cmd, seed, args.timeout)
             total_summary = total["summary"]
             total_steps = (
                 int(total_summary["steps"])
