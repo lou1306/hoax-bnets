@@ -79,6 +79,7 @@ dependencies = [
     { name = "fastrand" },
     { name = "hoax-hoa-executor" },
     { name = "maboss" },
+    { name = "networkit" },
     { name = "pyboolnet" },
     { name = "seaborn" },
 ]
@@ -95,6 +96,7 @@ requires-dist = [
     { name = "fastrand", specifier = ">=3.0.8" },
     { name = "hoax-hoa-executor", git = "https://github.com/lou1306/hoax?branch=bnets" },
     { name = "maboss", specifier = ">=0.8.17" },
+    { name = "networkit", git = "https://github.com/networkit/networkit?rev=f28fb2c" },
     { name = "pyboolnet", specifier = ">=3.0.16" },
     { name = "seaborn", specifier = ">=0.13.2" },
 ]
@@ -327,7 +329,7 @@ wheels = [
 [[package]]
 name = "hoax-hoa-executor"
 version = "0.1.6"
-source = { git = "https://github.com/lou1306/hoax?branch=bnets#b0df984f367b2c7c071b33a1f809968592f9bd19" }
+source = { git = "https://github.com/lou1306/hoax?branch=bnets#bfbd93ecb4316599650d2ee78266fa291204e2b2" }
 dependencies = [
     { name = "cachetools" },
     { name = "fastrand" },

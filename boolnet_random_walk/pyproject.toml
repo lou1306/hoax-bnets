@@ -10,6 +10,7 @@ dependencies = [
     "fastrand>=3.0.8",
     "hoax-hoa-executor",
     "maboss>=0.8.17",
+    "networkit",
     "pyboolnet>=3.0.16",
     "seaborn>=0.13.2",
 ]
@@ -39,6 +40,9 @@ boolnet_random_walk = [
 [tool.uv.sources]
 hoax-hoa-executor = { git = "https://github.com/lou1306/hoax", branch = "bnets" }
 bnet2hoa = { git = "https://github.com/lou1306/bnet2hoa.git", branch = "master" }
+# hoax no longer pins this transitive dependency; keep the Python 3.14-compatible
+# source that the replication environment was validated with.
+networkit = { git = "https://github.com/networkit/networkit", rev = "f28fb2c" }
 
 [dependency-groups]
 dev = [
