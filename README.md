@@ -13,8 +13,8 @@ for symbolic automata, with an application to Boolean networks*.
 
 ## Dependencies
 
-- Java 11 or newer; the ASSA batch harness also needs `javac`.
-- `g++` for the native MaBoSS trajectory harness.
+- Java 11 or newer; the lazy-timing ASSA harness also needs `javac`.
+- `g++` for the lazy-timing MaBoSS harness.
 - `uv` for Python environments.
 
 ## Setup
@@ -58,14 +58,32 @@ boolnet_random_walk/.venv/bin/plot_data \
 
 See `boolnet_random_walk/README.md` for the walker protocol and CSV schema.
 
+### Lazy timing
+
+The lazy timing benchmark compares mixed-weighted, ASSA-PBN, and MaBoSS on
+generating 200 trajectories from a fixed start state.
+
+```bash
+boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
+boolnet_random_walk/.venv/bin/python -m validation.bench_maboss --aggregate-only
+boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
+```
+
+The first run compiles `validation/AssaBatch.java` with `javac` and
+`validation/maboss_traj.cpp` with `g++`; the MaBoSS harness downloads the
+pinned `libMaBoSS` release into `~/.cache/hoax-cmsb26`. Set `MABOSS_TRAJ` to an
+existing harness binary to skip that build.
+
+Outputs are `submitted/lazy-timing-all.csv`,
+`submitted/lazy-timing-summary.csv`, and `submitted/fig/lazy-timing.pdf`. See
+`validation/README.md` for the protocol and current results.
+
 ### Validation
 
 ```bash
 boolnet_random_walk/.venv/bin/python -m validation.inf_monitor
 boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor
 boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor_times
-boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
-boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
 
 Validation artifacts are in `submitted/` and `submitted/fig/`. See
