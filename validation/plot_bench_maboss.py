@@ -38,7 +38,7 @@ NAMES = sorted([
 ])
 
 TOOLS = [
-    ("mixed-weighted", r"$\mathsf{Hbl}$", "mixed weighted", "#2a6fdb"),
+    ("mixed-weighted", r"$\mathsf{Hxl}$", "mixed weighted", "#2a6fdb"),
     ("assa", r"$\mathsf{As}$", "ASSA", "#d9a441"),
     ("maboss", r"$\mathsf{Mb}$", "MaBoSS", "#b4443c"),
 ]
