@@ -2,7 +2,7 @@
 """Plot the Inf/Fin monitor evaluation as a row-normalized heatmap.
 
 Reads ``submitted/data-inf-monitor.csv`` and writes
-``submitted/fig/inf-monitor.pdf`` (and ``.png``).
+``submitted/fig/inf-monitor.pdf``.
 
 Rows are networks, ordered by group and state width.  Columns are monitor
 outcomes: Good, Bad, Ugly, Resource Limit, and any other non-verdict reason
@@ -145,10 +145,9 @@ def main() -> None:
 
     fig.tight_layout(pad=0.2)
     FIGDIR.mkdir(parents=True, exist_ok=True)
-    for suffix in ("pdf", "png"):
-        path = FIGDIR / f"inf-monitor.{suffix}"
-        fig.savefig(path, bbox_inches="tight", pad_inches=0.03)
-        print(f"wrote {path}", file=sys.stderr)
+    path = FIGDIR / "inf-monitor.pdf"
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.03)
+    print(f"wrote {path}", file=sys.stderr)
 
 
 if __name__ == "__main__":

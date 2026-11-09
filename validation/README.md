@@ -239,8 +239,8 @@ smaller runs.  `--small-only` selects the small networks and `--large-only`
 the large networks.  `--no-cone` disables per-condition cone
 grouping and uses one full-mask engine per start.  Outputs are
 `submitted/data-inf-monitor.csv`, `submitted/inf-monitor-summary.csv`,
-`submitted/fig/inf-monitor.{pdf,png}`, and
-`submitted/fig/inf-monitor-times-{small,large}.{pdf,png}`.
+`submitted/fig/inf-monitor.pdf`, and
+`submitted/fig/inf-monitor-times-{small,large}.pdf`.
 
 The outcome figure is a row-normalized heatmap: rows are networks, columns are
 monitor outcomes (`Good`, `Bad`, `Ugly`, `Resource Limit`, and any

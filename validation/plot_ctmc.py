@@ -152,7 +152,6 @@ def main() -> None:
 
     FIG.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG, bbox_inches="tight")
-    fig.savefig(FIG.with_suffix(".png"), bbox_inches="tight", dpi=300)
     print(f"wrote {FIG}", file=sys.stderr)
 
 

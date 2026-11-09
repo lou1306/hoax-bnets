@@ -139,10 +139,9 @@ def main() -> None:
         ax.set_xlabel("Per case monitor time (s)", fontsize=AXIS)
         fig.subplots_adjust(left=0.31, right=0.995, top=0.99, bottom=0.18)
 
-        for suffix in ("pdf", "png"):
-            path = FIGDIR / f"inf-monitor-times-{group}.{suffix}"
-            fig.savefig(path, bbox_inches="tight")
-            print(f"wrote {path}", file=sys.stderr)
+        path = FIGDIR / f"inf-monitor-times-{group}.pdf"
+        fig.savefig(path, bbox_inches="tight")
+        print(f"wrote {path}", file=sys.stderr)
         plt.close(fig)
 
         for name in names:
