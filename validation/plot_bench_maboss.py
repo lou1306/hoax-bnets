@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Plot the 3-tool CTMC runtime benchmark: mixed weighted vs ASSA-PBN vs MaBoSS.
 
-Reads ``submitted/data-bench-units.csv`` and writes
+Reads the aggregate ``submitted/data-bench-units.csv`` (recomputed from
+``submitted/data-bench-units-raw.csv``) and writes
 ``submitted/fig/maboss-bench-runtime.pdf``.
 
 Run from the repository root (with the harness venv that ships matplotlib)::

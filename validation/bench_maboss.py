@@ -43,7 +43,7 @@ post-processing is likewise outside its timed ``sim.run()``/output region.
 
 **Shared write protocol.**  The wall-timing harness discards every walker's
 stdout, so each tool emits one state per step with no consumer.  This script
-mirrors that: ``mixed_weighted_batch`` writes ``format_state`` per step to ``/dev/null``
+mirrors that: ``mixed_weighted_runs`` writes ``format_state`` per step to ``/dev/null``
 exactly as ``hoaxbn`` does, ASSA's ``-sim`` trajectory is sunk to ``/dev/null``,
 and MaBoSS writes its per-tick ``probtraj``/``fp``/``run`` output tables to
 ``/dev/null``.  The two trajectory exporters (mixed weighted, ASSA) pay a
@@ -66,24 +66,51 @@ comparator only.
 
 Output columns.
 
-``submitted/data-bench-units.csv`` -- one row per (network, tool):
+``submitted/data-bench-units-raw.csv`` -- one row per timing observation:
 
 | column | meaning |
 | --- | --- |
 | ``network`` | benchmark name |
 | ``tool`` | ``mixed-weighted``, ``assa`` or ``maboss`` |
-| ``N`` | trajectories per pair: 200 |
-| ``start_s0`` | shared start state (ASSA's first sampled state, as an integer) |
-| ``total_s`` | total wall-clock of the 200 trajectories |
-| ``startup_s`` | ASSA only: total time of the 200 paired zero-step runs |
+| ``run`` | observation index within the network/tool |
+| ``n_trajectories`` | trajectories in this observation |
+| ``start_s0`` | start state for this observation |
+| ``total_s`` | measured wall-clock |
+| ``startup_s`` | ASSA only: paired zero-step invocation time |
 | ``adjusted_s`` | ``total_s - startup_s`` |
-| ``events`` | total variable flips/CTMC jumps across the 200 trajectories |
+| ``events`` | variable flips/CTMC jumps in this observation |
+| ``events_per_traj`` | ``events / n_trajectories`` |
+| ``per_event_s`` | ``adjusted_s / events`` |
+| ``status`` | ``ok`` |
+
+ASSA contributes 200 rows per network (one per zero-step/step pair),
+mixed-weighted contributes 200 rows per network (one per trajectory), and
+MaBoSS contributes one row per network because its native API times a batch
+of 200 trajectories at once.  MaBoSS's event count is the exact CTMC expected
+number of jumps, scaled by the batch size.
+
+``submitted/data-bench-units.csv`` -- aggregated to one row per (network, tool):
+
+| column | meaning |
+| --- | --- |
+| ``network`` | benchmark name |
+| ``tool`` | ``mixed-weighted``, ``assa`` or ``maboss`` |
+| ``N`` | total trajectories across the aggregated observations |
+| ``start_s0`` | start state of the first observation |
+| ``total_s`` | sum of ``total_s`` over observations |
+| ``startup_s`` | sum of ``startup_s`` over observations |
+| ``adjusted_s`` | ``total_s - startup_s`` |
+| ``events`` | sum of measured/expected event counts |
 | ``events_per_traj`` | ``events / N`` |
 | ``per_event_s`` | ``adjusted_s / events`` |
 
 Run from the repository root::
 
     python -m validation.bench_maboss
+
+To recompute the aggregate from an existing raw file without rerunning::
+
+    python -m validation.bench_maboss --aggregate-only
 """
 
 from __future__ import annotations
@@ -94,7 +121,6 @@ import math
 import os
 import random
 import shutil
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -118,6 +144,35 @@ from validation.nets import benchmark_networks, model_path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_UNITS = ROOT / "submitted" / "data-bench-units.csv"
+OUT_RAW = ROOT / "submitted" / "data-bench-units-raw.csv"
+
+RAW_FIELDS = [
+    "network",
+    "tool",
+    "run",
+    "n_trajectories",
+    "start_s0",
+    "total_s",
+    "startup_s",
+    "adjusted_s",
+    "events",
+    "events_per_traj",
+    "per_event_s",
+    "status",
+]
+
+SUMMARY_FIELDS = [
+    "network",
+    "tool",
+    "N",
+    "start_s0",
+    "total_s",
+    "startup_s",
+    "adjusted_s",
+    "events",
+    "events_per_traj",
+    "per_event_s",
+]
 
 # Benchmark networks, small to large.  The exact CTMC normaliser is only
 # available up to ``EXACT_MAX_N``; larger networks use a Monte-Carlo event
@@ -135,8 +190,9 @@ BENCH_NETWORKS = [
 ]
 EXACT_MAX_N = 12
 
-# The fixed experiment window: the same time/horizon as the 3-tool CTMC comparison.
-BENCH_T = 3.0
+# ASSA's JVM startup dominates at t=3.0; t=48.0 (480 steps) is the smallest
+# tested horizon whose startup-adjusted ASSA totals remain positive.
+BENCH_T = 48.0
 BENCH_H = 0.1
 BENCH_K = round(BENCH_T / BENCH_H)
 
@@ -147,7 +203,6 @@ INTEG_STEPS = 60
 # ``sample_count`` trajectories in one call; the mixed weighted batch loops trajectories.
 MIXED_WEIGHTED_CALIB_N = 200
 MABOSS_CALIB_N = 200
-REPEATS = 1            # one calibration batch
 SEED_BASE = 20261029
 
 # ASSA-PBN ``-sim`` calibration.  Each ASSA trajectory is paired with a
@@ -257,61 +312,49 @@ class MixedWeightedWalker:
         return nxt
 
 
-def mixed_weighted_batch(net, pr, start, space, k, n, seed, monitor=True):
-    """Run ``n`` mixed weighted trajectories; returns ``(p_hat, s, events)``.
+def mixed_weighted_runs(network: str, net, pr, start, k, n, seed):
+    """Run ``n`` mixed weighted trajectories and return per-trajectory rows.
 
     The walker is :class:`MixedWeightedWalker` and the stream is seeded with
-    ``fastrand`` via :func:`hoax.util.PRG_SEED`.  ``monitor=False`` removes
-    the subspace check from the timed region entirely.
+    ``fastrand`` via :func:`hoax.util.PRG_SEED`.  Each trajectory is timed
+    separately; the aggregate sums those timings and event counts.
     """
     PRG_SEED(seed)
     walker = MixedWeightedWalker(net, pr)
     # Same per-step export-to-/dev/null as the other walkers.
     sink = open(os.devnull, "w")
-    finals = [] if monitor else None
+    raw_rows: list[dict] = []
     try:
-        t0 = time.perf_counter()
-        total_events = 0
-        for _ in range(n):
+        for run in range(1, n + 1):
             walker.init(state=start)
             prev = start
             cur = start
+            events = 0
+            t0 = time.perf_counter()
             for _ in range(k):
                 sink.write(format_state(net, cur) + "\n")
                 cur = walker.step()
-                total_events += (prev ^ cur).bit_count()
+                events += (prev ^ cur).bit_count()
                 prev = cur
-            if monitor:
-                finals.append(cur)
-        elapsed = time.perf_counter() - t0
+            elapsed = time.perf_counter() - t0
+            raw_rows.append({
+                "network": network,
+                "tool": "mixed-weighted",
+                "run": run,
+                "n_trajectories": 1,
+                "start_s0": start,
+                "total_s": elapsed,
+                "startup_s": 0.0,
+                "adjusted_s": elapsed,
+                "events": events,
+                "events_per_traj": events,
+                "per_event_s": (
+                    elapsed / events if events > 0 else float("nan")),
+                "status": "ok",
+            })
     finally:
         sink.close()
-    p_hat = None
-    if monitor:
-        hits = sum(1 for state in finals
-                   if space is not None and space.matches(state))
-        p_hat = hits / n
-    return p_hat, elapsed, total_events / n
-
-
-def mixed_weighted_units(net, pr, start, batch_n=MIXED_WEIGHTED_CALIB_N):
-    """Calibrate the mixed weighted per-trajectory / per-step / per-event cost."""
-    batches = [mixed_weighted_batch(net, pr, start, None, BENCH_K,
-                              batch_n, SEED_BASE + rep, monitor=False)
-               for rep in range(REPEATS)]
-    wall = min(b[1] for b in batches)
-    events = statistics.median(b[2] for b in batches)
-    per_traj = wall / batch_n
-    return {
-        "batch_n": batch_n,
-        "wallclock_s": wall,
-        "per_traj_s": per_traj,
-        "per_sim_time_s": per_traj / BENCH_T,
-        "per_step_s": per_traj / BENCH_K,
-        "per_event_s": per_traj / events if events > 0 else float("nan"),
-        "steps_per_traj": BENCH_K,
-        "events_per_traj": events,
-    }
+    return raw_rows
 
 
 # ---------------------------------------------------------------------------
@@ -411,21 +454,25 @@ def maboss_occ(sim, cs, net, order, space, n, seed):
     return min(max(occ, 0.0), 1.0), elapsed
 
 
-def maboss_units(sim, cs, net, order, start, expected_events,
-                 batch_n=MABOSS_CALIB_N):
-    """Calibrate the MaBoSS per-trajectory / per-event cost."""
-    batches = [maboss_occ(sim, cs, net, order, None, batch_n,
-                          SEED_BASE + rep)
-               for rep in range(REPEATS)]
-    wall = min(b[1] for b in batches)
-    per_traj = wall / batch_n
+def maboss_run(network: str, sim, cs, net, order, start, expected_events,
+               batch_n=MABOSS_CALIB_N) -> dict:
+    """Run one MaBoSS batch and return its raw observation row."""
+    _, wall = maboss_occ(sim, cs, net, order, None, batch_n,
+                         SEED_BASE)
+    events = expected_events * batch_n
     return {
-        "batch_n": batch_n,
-        "wallclock_s": wall,
-        "per_traj_s": per_traj,
-        "per_sim_time_s": per_traj / BENCH_T,
-        "per_event_s": per_traj / expected_events if expected_events > 0 else float("nan"),
+        "network": network,
+        "tool": "maboss",
+        "run": 1,
+        "n_trajectories": batch_n,
+        "start_s0": start,
+        "total_s": wall,
+        "startup_s": 0.0,
+        "adjusted_s": wall,
+        "events": events,
         "events_per_traj": expected_events,
+        "per_event_s": wall / events if events > 0 else float("nan"),
+        "status": "ok",
     }
 
 
@@ -518,47 +565,53 @@ def _assa_state(net, order, bits) -> int:
     return state
 
 
-def assa_units_fixed(pbn: Path, net, order,
-                     n: int = MIXED_WEIGHTED_CALIB_N,
-                     k: int = BENCH_K) -> dict:
-    """Time ``n`` ASSA trajectories and subtract a paired startup run.
+def assa_runs_fixed(network: str, pbn: Path, net, order,
+                    n: int = MIXED_WEIGHTED_CALIB_N,
+                    k: int = BENCH_K) -> tuple[list[dict], int | None]:
+    """Time ``n`` ASSA trajectory/startup pairs and return per-pair rows.
 
     For every trajectory we also run the same ``.pbn`` with zero steps.  The
     difference is the simulation time; the pair subtracts the per-invocation
     JVM and model-load startup without assuming it is constant across runs.
     """
-    total = 0.0
-    startup = 0.0
-    events = 0
+    raw_rows: list[dict] = []
     first_start = None
-    for _ in range(n):
+    for run in range(1, n + 1):
         fd, name = tempfile.mkstemp(prefix="assa-pair-", suffix=".txt")
         os.close(fd)
         path = Path(name)
         try:
-            startup += _run_assa(pbn, 0, path)
-            total += _run_assa(pbn, k, path)
+            startup = _run_assa(pbn, 0, path)
+            total = _run_assa(pbn, k, path)
             rows = _read_assa_traj(path, net.n)
         finally:
             path.unlink(missing_ok=True)
         if not rows:
             raise RuntimeError("ASSA produced an empty trajectory")
+        start = _assa_state(net, order, rows[0])
         if first_start is None:
-            first_start = _assa_state(net, order, rows[0])
-        for prev, cur in zip(rows, rows[1:]):
-            events += sum(a != b for a, b in zip(prev, cur))
+            first_start = start
+        events = sum(
+            sum(a != b for a, b in zip(prev, cur))
+            for prev, cur in zip(rows, rows[1:]))
+        adjusted = total - startup
+        raw_rows.append({
+            "network": network,
+            "tool": "assa",
+            "run": run,
+            "n_trajectories": 1,
+            "start_s0": start,
+            "total_s": total,
+            "startup_s": startup,
+            "adjusted_s": adjusted,
+            "events": events,
+            "events_per_traj": events,
+            "per_event_s": (
+                adjusted / events if events > 0 else float("nan")),
+            "status": "ok",
+        })
 
-    adjusted = total - startup
-    return {
-        "N": n,
-        "start_s0": first_start,
-        "total_s": total,
-        "startup_s": startup,
-        "adjusted_s": adjusted,
-        "events": events,
-        "events_per_traj": events / n,
-        "per_event_s": adjusted / events if events > 0 else float("nan"),
-    }
+    return raw_rows, first_start
 
 
 def state_pattern(net, order, state) -> str:
@@ -632,6 +685,51 @@ def event_trajectories(net) -> int:
     return 100
 
 
+def write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def aggregate_rows(raw_rows: list[dict]) -> list[dict]:
+    """Aggregate per-observation rows into one row per (network, tool)."""
+    groups: dict[tuple[str, str], dict] = {}
+    for row in raw_rows:
+        if row.get("status") != "ok":
+            continue
+        key = (str(row["network"]), str(row["tool"]))
+        acc = groups.setdefault(key, {
+            "network": key[0],
+            "tool": key[1],
+            "N": 0,
+            "start_s0": row["start_s0"],
+            "total_s": 0.0,
+            "startup_s": 0.0,
+            "adjusted_s": 0.0,
+            "events": 0.0,
+        })
+        acc["N"] += int(row["n_trajectories"])
+        acc["total_s"] += float(row["total_s"])
+        acc["startup_s"] += float(row["startup_s"])
+        acc["adjusted_s"] += float(row["adjusted_s"])
+        acc["events"] += float(row["events"])
+
+    summary = []
+    for acc in groups.values():
+        events = acc["events"]
+        summary.append({
+            **acc,
+            "events_per_traj": events / acc["N"] if acc["N"] else float("nan"),
+            "per_event_s": (
+                acc["adjusted_s"] / events
+                if events > 0 else float("nan")),
+        })
+    return summary
+
+
 # ---------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------
@@ -643,9 +741,26 @@ def main(argv=None) -> None:
         "--networks", nargs="+", choices=BENCH_NETWORKS,
         default=BENCH_NETWORKS, help="Networks to benchmark.")
     parser.add_argument(
+        "--out-raw", type=Path, default=OUT_RAW,
+        help="Per-observation CSV.")
+    parser.add_argument(
         "--out-units", type=Path, default=OUT_UNITS,
-        help="Per-unit-cost CSV.")
+        help="Aggregated per-unit-cost CSV.")
+    parser.add_argument(
+        "--aggregate-only", action="store_true",
+        help="Recompute --out-units from --out-raw without benchmarking.")
     args = parser.parse_args(argv)
+
+    if args.aggregate_only:
+        with args.out_raw.open(newline="") as handle:
+            raw_rows = list(csv.DictReader(handle))
+        summary_rows = aggregate_rows(raw_rows)
+        write_csv(args.out_units, SUMMARY_FIELDS, summary_rows)
+        print(
+            f"wrote {len(summary_rows)} aggregate rows to {args.out_units} "
+            f"from {len(raw_rows)} raw rows in {args.out_raw}",
+            file=sys.stderr)
+        return
 
     n_trajectories = 200
     nets = benchmark_networks()
@@ -654,7 +769,7 @@ def main(argv=None) -> None:
         print("ASSA-PBN unavailable (java or jars missing); "
               "skipping ASSA", file=sys.stderr)
 
-    rows: list[dict] = []
+    raw_rows: list[dict] = []
     for name in args.networks:
         net = nets[name]
         order = sorted_order(net)
@@ -666,32 +781,19 @@ def main(argv=None) -> None:
             pbn: Path | None = None
             try:
                 pbn = write_assa_pbn(net, order, pr)
-                assa_row = assa_units_fixed(
-                    pbn, net, order, n=n_trajectories)
-                if assa_row["start_s0"] is not None:
-                    start = assa_row["start_s0"]
-                rows.append({"network": name, "tool": "assa", **assa_row})
+                assa_rows, assa_start = assa_runs_fixed(
+                    name, pbn, net, order, n=n_trajectories)
+                if assa_start is not None:
+                    start = assa_start
+                raw_rows.extend(assa_rows)
             except Exception as exc:
                 print(f"ASSA skipped [{name}]: {exc}", file=sys.stderr)
             finally:
                 if pbn is not None:
                     pbn.unlink(missing_ok=True)
 
-        mixed = mixed_weighted_units(
-            net, pr, start, batch_n=n_trajectories)
-        mixed_events = mixed["events_per_traj"] * n_trajectories
-        rows.append({
-            "network": name,
-            "tool": "mixed-weighted",
-            "N": n_trajectories,
-            "start_s0": start,
-            "total_s": mixed["wallclock_s"],
-            "startup_s": 0.0,
-            "adjusted_s": mixed["wallclock_s"],
-            "events": mixed_events,
-            "events_per_traj": mixed["events_per_traj"],
-            "per_event_s": mixed["per_event_s"],
-        })
+        raw_rows.extend(mixed_weighted_runs(
+            name, net, pr, start, BENCH_K, n_trajectories, SEED_BASE))
 
         if net.n <= EXACT_MAX_N:
             ev = expected_events(net, lam, start, BENCH_T)
@@ -702,36 +804,22 @@ def main(argv=None) -> None:
         sim, cs, bnet = load_maboss(name, net)
         try:
             set_istate(cs, order, state_pattern(net, order, start))
-            mb = maboss_units(
-                sim, cs, net, order, start, ev,
-                batch_n=n_trajectories)
-            mb_events = mb["events_per_traj"] * n_trajectories
-            rows.append({
-                "network": name,
-                "tool": "maboss",
-                "N": n_trajectories,
-                "start_s0": start,
-                "total_s": mb["wallclock_s"],
-                "startup_s": 0.0,
-                "adjusted_s": mb["wallclock_s"],
-                "events": mb_events,
-                "events_per_traj": mb["events_per_traj"],
-                "per_event_s": mb["per_event_s"],
-            })
+            raw_rows.append(maboss_run(
+                name, sim, cs, net, order, start, ev,
+                batch_n=n_trajectories))
         finally:
             if bnet != MODEL_PATHS[name]:
                 bnet.unlink(missing_ok=True)
 
-    args.out_units.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["network", "tool", "N", "start_s0", "total_s", "startup_s",
-              "adjusted_s", "events", "events_per_traj", "per_event_s"]
-    with args.out_units.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
+    summary_rows = aggregate_rows(raw_rows)
+    write_csv(args.out_raw, RAW_FIELDS, raw_rows)
+    write_csv(args.out_units, SUMMARY_FIELDS, summary_rows)
 
-    print(f"wrote {len(rows)} rows to {args.out_units}", file=sys.stderr)
-    for row in sorted(rows, key=lambda r: (r["network"], r["tool"])):
+    print(
+        f"wrote {len(raw_rows)} raw rows to {args.out_raw} and "
+        f"{len(summary_rows)} aggregate rows to {args.out_units}",
+        file=sys.stderr)
+    for row in summary_rows:
         print(
             f"{row['network']} {row['tool']}: "
             f"N={row['N']} total={row['total_s']:.3f}s "

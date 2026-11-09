@@ -296,17 +296,24 @@ the mixed weighted sampler (`mixed-weighted`) is reported.
 
 ```sh
 boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
+boolnet_random_walk/.venv/bin/python -m validation.bench_maboss --aggregate-only
 boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
+
+`--aggregate-only` rebuilds `submitted/data-bench-units.csv` from the existing
+raw observations without rerunning the benchmark.
 
 The benchmark runs on all nine benchmark networks.  Use `--networks NAME ...`
 to select a subset and `--quick` for a fast smoke test.  For networks with
 `|B| > 12`, the exact expected-event count is replaced by a Gillespie
-Monte-Carlo estimate.  `submitted/data-bench-units.csv` contains one row per
-(network, tool) with `mixed-weighted`, `assa`, and `maboss`.
+Monte-Carlo estimate.  `submitted/data-bench-units-raw.csv` contains one row
+per timing observation: 200 ASSA pairs and 200 mixed-weighted trajectories per
+network, plus one MaBoSS batch row per network.  `submitted/data-bench-units.csv`
+is aggregated from those observations to one row per (network, tool) with
+`mixed-weighted`, `assa`, and `maboss`.
 
 All three samplers realise the same stuttering law (rates `lambda_i = 1`,
-horizon `h = 0.1`, time `t = 3.0`, so `k = 30` mixed weighted steps) from the same start
+horizon `h = 0.1`, time `t = 48.0`, so `k = 480` mixed weighted steps) from the same start
 state.  They differ in what one update event does:
 
 * **mixed weighted** -- `BnetRunner` with `SamplingMode.STUTTERING` and
@@ -342,7 +349,7 @@ post-processing is likewise outside its timed `sim.run()`/output region.
 
 **Shared write protocol.**  The wall-timing harness discards every walker's
 stdout, so each tool emits one state per step with no consumer.  The benchmark
-mirrors that: `mixed_weighted_batch` writes `format_state` per step to `/dev/null`
+mirrors that: `mixed_weighted_runs` writes `format_state` per step to `/dev/null`
 exactly as `hoaxbn` does, ASSA's `-sim` trajectory is sunk to `/dev/null`, and
 MaBoSS writes its per-tick `probtraj`/`fp`/`run` output tables to `/dev/null`.
 The two trajectory exporters therefore pay a per-event export; MaBoSS pays a
@@ -364,29 +371,30 @@ comparator only.
 
 Every pair uses exactly **N = 200 trajectories**.  Hbs and MaBoSS run those
 200 trajectories in one in-process batch.  ASSA runs 200 pairs of
-invocations: one zero-step invocation and one 30-step invocation per pair.
-The zero-step times are summed and subtracted from the 30-step total; the
+invocations: one zero-step invocation and one 480-step invocation per pair.
+The zero-step times are summed and subtracted from the 480-step total; the
 result is divided by the number of variable flips across the 200 trajectories.
-The raw `startup_s`, `adjusted_s`, `events`, and `per_event_s` are in
-`submitted/data-bench-units.csv`.
+The per-observation `startup_s`, `adjusted_s`, `events`, and `per_event_s`
+are in `submitted/data-bench-units-raw.csv`; the aggregate file is recomputed
+from it.
 
 | network | mixed weighted (s/event) | ASSA (s/event) | MaBoSS (s/event) |
 | --- | ---: | ---: | ---: |
-| `breast-cancer-bt549` | 2.97e-05 | 2.45e-04 | 1.06e-05 |
-| `breast-cancer-mdamb231` | 2.79e-05 | 2.93e-04 | 1.04e-05 |
-| `budding-yeast-cell-cycle` | 2.05e-05 | 4.13e-04 | 6.38e-06 |
-| `epithelial` | 2.60e-05 | 2.72e-04 | 1.90e-05 |
-| `immune-system` | 2.80e-05 | 1.82e-04 | 2.09e-05 |
-| `mammalian-cell-cycle` | 1.81e-05 | 3.49e-04 | 6.34e-06 |
-| `merge-hematopoiesis` | 2.14e-05 | 4.92e-04 | 6.16e-06 |
-| `pancreatic-cancer-reduced` | 2.08e-05 | 4.68e-04 | 6.13e-06 |
-| `tournier-apoptosis` | 4.00e-05 | 2.75e-04 | 7.96e-06 |
+| `breast-cancer-bt549` | 4.78e-05 | 1.11e-03 | 1.48e-05 |
+| `breast-cancer-mdamb231` | 7.14e-05 | 1.86e-03 | 1.13e-05 |
+| `budding-yeast-cell-cycle` | 1.91e-05 | 2.91e-04 | 5.40e-06 |
+| `epithelial` | 4.97e-05 | 1.16e-03 | 2.23e-05 |
+| `immune-system` | 1.01e-04 | 2.01e-03 | 2.17e-05 |
+| `mammalian-cell-cycle` | 1.98e-05 | 5.97e-04 | 4.79e-06 |
+| `merge-hematopoiesis` | 3.38e-05 | 6.31e-04 | 3.34e-06 |
+| `pancreatic-cancer-reduced` | 2.09e-05 | 3.14e-04 | 3.82e-06 |
+| `tournier-apoptosis` | 2.06e-05 | 3.82e-04 | 4.00e-06 |
 
-MaBoSS is `1.3-5.0x` cheaper per event than mixed weighted.  ASSA is
-`6.5-23x` more expensive than mixed weighted per event; its estimate is
-startup-dominated because a 30-step ASSA trajectory is very short compared
+MaBoSS is `2.2-10x` cheaper per event than mixed weighted.  ASSA is
+`15-30x` more expensive than mixed weighted per event; its estimate remains
+startup-dominated because even a 480-step ASSA trajectory is short compared
 with the JVM/model-load cost.  The paired zero-step subtraction removes the
-startup, but the remaining adjusted time is small and noisy.
+startup, but the remaining adjusted time is still small.
 
 A mixed weighted *step* is a parallel leap and is a different unit from one
 event; `per_step_s` is not part of this table.
