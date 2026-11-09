@@ -102,7 +102,7 @@ Run the timing comparison from the repository root:
   --runs 400 --target-long 100 --bound 10000 --seed-base 200000 \
   --hoax-pythonpath /path/to/hoax \
   --out results/timing-all.raw.csv \
-  --summary submitted/timing-all-summary.csv
+  --summary submitted/eager-timing-summary.csv
 ```
 
 Omit `--hoax-pythonpath` after installing the local checkout editable into the
@@ -120,8 +120,8 @@ summary CSV contains, per model and tool, the number of bound-hitting
 traces, the median fixed cost, total wall time, adjusted time, and per-step
 time. Short traces remain in the raw file but are excluded from the long-run
 medians. The bound-hitting subset is kept in
-`submitted/data-timing-all.csv`, the aggregate in
-`submitted/timing-all-summary.csv`, and the figures in
+`submitted/eager-timing-all.csv`, the aggregate in
+`submitted/eager-timing-summary.csv`, and the figures in
 `submitted/fig/timing-all/`.
 
 Plot the timing data:

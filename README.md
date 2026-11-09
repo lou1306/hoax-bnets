@@ -59,7 +59,7 @@ repository root:
 ./run-wall-timing.sh --tools aeon biolqm pyboolnet pyboolnet-async hoaxbn-async hoaxbn \
   --runs 400 --target-long 100 --bound 10000 --seed-base 200000 \
   --out results/timing-all.raw.csv \
-  --summary submitted/timing-all-summary.csv
+  --summary submitted/eager-timing-summary.csv
 ```
 
 See `boolnet_random_walk/README.md` for the protocol and output format.
