@@ -1,5 +1,6 @@
 import os
 import re
+import stat
 import sys
 import tempfile
 from datetime import datetime
@@ -14,6 +15,19 @@ from .util import parse_args, printout, seed_from_env
 DEFAULT_JAR = "bioLQM-0.8.1.jar"
 IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 HEADER_RE = re.compile(r"targets\s*,\s*factors", re.IGNORECASE)
+
+
+def stdout_is_devnull() -> bool:
+    """Whether the wrapper's stdout is the null device."""
+    try:
+        stdout_stat = os.fstat(sys.stdout.fileno())
+        null_stat = os.stat(os.devnull)
+    except (AttributeError, OSError, ValueError):
+        return False
+    return (
+        stat.S_ISCHR(stdout_stat.st_mode)
+        and stdout_stat.st_rdev == null_stat.st_rdev
+    )
 
 
 def find_jar() -> str:
@@ -155,11 +169,18 @@ def main():
 
         tic = datetime.now()
         biolqm = Popen(command(bound - 1, s0), stdout=PIPE, text=True)
-        lines = 0
         assert biolqm.stdout is not None
-        for line in biolqm.stdout:
-            sys.stdout.write(line)
-            lines += 1
+        lines = 0
+        if not stdout_is_devnull():
+            for line in biolqm.stdout:
+                sys.stdout.write(line)
+                lines += 1
+        else:
+            while True:
+                chunk = biolqm.stdout.read(1 << 20)
+                if not chunk:
+                    break
+                lines += chunk.count("\n")
         returncode = biolqm.wait()
         toc = datetime.now()
         if returncode != 0:
