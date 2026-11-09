@@ -308,9 +308,11 @@ to select a subset and `--quick` for a fast smoke test.  For networks with
 `|B| > 12`, the exact expected-event count is replaced by a Gillespie
 Monte-Carlo estimate.  `submitted/lazy-timing-all.csv` contains one row
 per timing observation: 200 ASSA pairs and 200 mixed-weighted trajectories per
-network, plus one MaBoSS batch row per network.  `submitted/lazy-timing-summary.csv`
-is aggregated from those observations to one row per (network, tool) with
-`mixed-weighted`, `assa`, and `maboss`.
+network, plus one MaBoSS batch row per network.  The raw `seed` column reports
+the HOAX PRNG stream seed or MaBoSS batch seed; ASSA is unseeded and leaves it
+blank.  `submitted/lazy-timing-summary.csv` is aggregated from those
+observations to one row per (network, tool) with `mixed-weighted`, `assa`, and
+`maboss`.
 
 All three samplers realise the same stuttering law (rates `lambda_i = 1`,
 horizon `h = 0.1`, time `t = 60.0`, so `k = 600` mixed weighted steps) from the same start

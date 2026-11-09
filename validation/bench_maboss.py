@@ -73,6 +73,7 @@ Output columns.
 | ``network`` | benchmark name |
 | ``tool`` | ``mixed-weighted``, ``assa`` or ``maboss`` |
 | ``run`` | observation index within the network/tool |
+| ``seed`` | HOAX stream seed or MaBoSS batch seed; blank for unseeded ASSA |
 | ``n_trajectories`` | trajectories in this observation |
 | ``start_s0`` | start state for this observation |
 | ``total_s`` | measured wall-clock |
@@ -150,6 +151,7 @@ RAW_FIELDS = [
     "network",
     "tool",
     "run",
+    "seed",
     "n_trajectories",
     "start_s0",
     "total_s",
@@ -341,6 +343,7 @@ def mixed_weighted_runs(network: str, net, pr, start, k, n, seed):
                 "network": network,
                 "tool": "mixed-weighted",
                 "run": run,
+                "seed": seed,
                 "n_trajectories": 1,
                 "start_s0": start,
                 "total_s": elapsed,
@@ -464,6 +467,7 @@ def maboss_run(network: str, sim, cs, net, order, start, expected_events,
         "network": network,
         "tool": "maboss",
         "run": 1,
+        "seed": SEED_BASE,
         "n_trajectories": batch_n,
         "start_s0": start,
         "total_s": wall,
@@ -599,6 +603,7 @@ def assa_runs_fixed(network: str, pbn: Path, net, order,
             "network": network,
             "tool": "assa",
             "run": run,
+            "seed": "",
             "n_trajectories": 1,
             "start_s0": start,
             "total_s": total,
