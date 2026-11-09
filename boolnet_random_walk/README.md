@@ -9,14 +9,14 @@ benchmarks are reported under their directory name.
 
 ### Step walkers
 
-| command | simulator | update rule | reported tool |
-| --- | --- | --- | --- |
-| `hoaxbn` | hoax, pinned `bnets` checkout | stutter-free mixed weighted (independent coin per changeable variable, conditioned on at least one change) | `hoaxbn` |
-| `hoaxbn --async` | hoax, pinned `bnets` checkout | asynchronous (one uniformly chosen changeable variable per step) | `hoaxbn-async` |
-| `aeon` | AEON | asynchronous (one changeable variable per step; `.bnet` inputs frozen as self-loops) | `aeon` |
-| `biolqm` | BioLQM | asynchronous (one changeable variable per step) | `biolqm` |
-| `pbn` | PyBoolNet | mixed (arbitrary non-empty subset of changeable variables; transition distribution not documented) | `pyboolnet` |
-| `pbn-async` | PyBoolNet | asynchronous (one changeable variable per step) | `pyboolnet-async` |
+| command | simulator | update rule |
+| --- | --- | --- |
+| `hoaxbn` | hoax, pinned `bnets` checkout | stutter-free mixed weighted (independent coin per changeable variable, conditioned on at least one change) |
+| `hoaxbn --async` | hoax, pinned `bnets` checkout | asynchronous (one uniformly chosen changeable variable per step) |
+| `aeon` | AEON | asynchronous (one changeable variable per step; `.bnet` inputs frozen as self-loops) |
+| `biolqm` | BioLQM | asynchronous (one changeable variable per step) |
+| `pyboolnet` | PyBoolNet | mixed (arbitrary non-empty subset of changeable variables; transition distribution not documented) |
+| `pyboolnet-async` | PyBoolNet | asynchronous (one changeable variable per step) |
 
 ### Other comparators
 
@@ -68,10 +68,10 @@ not modified.
 
 ## Reproducibility
 
-`WALK_SEED` seeds `aeon` (including its successor sampler), `biolqm`, `pbn`
-and `pbn-async`; `hoaxbn` uses `HOAX_SEED` (default: a random per-process
-seed). `wall-timing` sets both `WALK_SEED` and `HOAX_SEED` to its per-run seed
-for every child process.
+`WALK_SEED` seeds `aeon` (including its successor sampler), `biolqm`,
+`pyboolnet` and `pyboolnet-async`; `hoaxbn` uses `HOAX_SEED` (default: a
+random per-process seed). `wall-timing` sets both `WALK_SEED` and `HOAX_SEED`
+to its per-run seed for every child process.
 
 ## Wall-clock timing
 
@@ -98,7 +98,7 @@ wall time, not a regression estimate.
 Run the timing comparison from the repository root:
 
 ```sh
-./run-wall-timing.sh --tools aeon biolqm pbn pbn-async hoaxbn-async hoaxbn \
+./run-wall-timing.sh --tools aeon biolqm pyboolnet pyboolnet-async hoaxbn-async hoaxbn \
   --runs 400 --target-long 100 --bound 10000 --seed-base 200000 \
   --hoax-pythonpath /path/to/hoax \
   --out results/timing-all.raw.csv \
@@ -106,8 +106,8 @@ Run the timing comparison from the repository root:
 ```
 
 Omit `--hoax-pythonpath` after installing the local checkout editable into the
-harness environment. `hoaxbn` and `pbn` are the mixed comparators; the other
-four walkers are asynchronous.
+harness environment. `hoaxbn` and `pyboolnet` are the mixed comparators; the
+other four walkers are asynchronous.
 
 `--target-long 100` keeps sampling each model/tool pair until it has 100
 bound-hitting runs; `--runs` acts as the maximum attempt cap. This avoids
@@ -116,7 +116,7 @@ bound.
 
 The raw CSV has one row per model/tool/run with `total_s`, `fixed_s`,
 `adjusted_s`, `per_step_s`, the reported step counts, and a status. The
-summary CSV contains, per model and reported tool, the number of bound-hitting
+summary CSV contains, per model and tool, the number of bound-hitting
 traces, the median fixed cost, total wall time, adjusted time, and per-step
 time. Short traces remain in the raw file but are excluded from the long-run
 medians. The bound-hitting subset is kept in

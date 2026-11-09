@@ -186,8 +186,6 @@ def plot_step_panels(df, models, pretty_order, colors, out_path, xlim=None):
 def plot_timing(files: list[str], out_dir: Path) -> None:
     """Plot startup-adjusted per-step times as small-multiple box plots."""
     df = read_timing_files(files)
-    if "tool" not in df.columns and "reported_tool" in df.columns:
-        df["tool"] = df["reported_tool"]
     required = {
         "tool", "model", "bound", "fixed_s", "per_step_s",
         "hit_bound", "status",

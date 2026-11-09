@@ -56,7 +56,7 @@ processes and separates fixed startup cost from the per-step cost. From the
 repository root:
 
 ```bash
-./run-wall-timing.sh --tools aeon biolqm pbn pbn-async hoaxbn-async hoaxbn \
+./run-wall-timing.sh --tools aeon biolqm pyboolnet pyboolnet-async hoaxbn-async hoaxbn \
   --runs 400 --target-long 100 --bound 10000 --seed-base 200000 \
   --out results/timing-all.raw.csv \
   --summary submitted/timing-all-summary.csv

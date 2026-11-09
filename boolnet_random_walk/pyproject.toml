@@ -16,8 +16,8 @@ dependencies = [
 ]
 
 [project.scripts]
-pbn = "boolnet_random_walk.pyboolnet_mixed:main"
-pbn-async = "boolnet_random_walk.pyboolnet_random_walk:main"
+pyboolnet = "boolnet_random_walk.pyboolnet_mixed:main"
+pyboolnet-async = "boolnet_random_walk.pyboolnet_random_walk:main"
 aeon = "boolnet_random_walk.aeon_random_walk:main"
 biolqm = "boolnet_random_walk.biolqm_random_walk:main"
 hoaxbn = "boolnet_random_walk.hoax_random_walk:main"

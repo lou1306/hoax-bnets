@@ -31,12 +31,12 @@ SUMMARY_RE = re.compile(
     r"^(?P<tool>[^,]+),(?P<model>[^,]+),(?P<steps>\d+),(?P<elapsed>.+)$")
 
 SUPPORTED_TOOLS = {
-    "aeon", "biolqm", "pbn", "pbn-async", "hoaxbn", "hoaxbn-async",
+    "aeon", "biolqm", "pyboolnet", "pyboolnet-async",
+    "hoaxbn", "hoaxbn-async",
 }
 
 RAW_FIELDS = [
-    "requested_tool",
-    "reported_tool",
+    "tool",
     "model",
     "path",
     "bound",
@@ -148,7 +148,7 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
     total_ok = bool(total["ok"] and total["summary"])
     total_summary = total["summary"] if total_ok else None
     fixed_summary = fixed["summary"] if fixed_ok else None
-    report_tool = (total_summary or fixed_summary or {}).get("tool", tool)
+    tool_name = (total_summary or fixed_summary or {}).get("tool", tool)
     report_model = model_name(total_summary or fixed_summary, bnet)
 
     fixed_s = float(fixed["elapsed"]) if fixed_ok else None
@@ -172,8 +172,7 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
         status = "ok"
 
     return {
-        "requested_tool": tool,
-        "reported_tool": report_tool,
+        "tool": tool_name,
         "model": report_model,
         "path": str(bnet),
         "bound": bound,
@@ -193,7 +192,7 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
 def write_summary(rows: list[dict], out: Path, bound: int) -> None:
     grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for row in rows:
-        grouped[(str(row["model"]), str(row["reported_tool"]))].append(row)
+        grouped[(str(row["model"]), str(row["tool"]))].append(row)
 
     fields = [
         "model",
@@ -264,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         "benchmarks", nargs="*", type=Path,
         help="Benchmark paths or globs (default: benchmarks/**/*.bnet).")
     parser.add_argument(
-        "--tools", nargs="+", default=["aeon", "biolqm", "pbn-async",
+        "--tools", nargs="+", default=["aeon", "biolqm", "pyboolnet-async",
                                         "hoaxbn-async"],
         help="Tool names to run (default: the full-async set).")
     parser.add_argument(
@@ -418,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
 
     write_summary(rows, args.summary, args.bound)
     print(f"Wrote {len(rows)} raw rows and "
-          f"{len(set((r['model'], r['reported_tool']) for r in rows))} "
+          f"{len(set((r['model'], r['tool']) for r in rows))} "
           f"summary rows", file=sys.stderr)
     return 0
 
