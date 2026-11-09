@@ -73,7 +73,7 @@ Output columns.
 | ``network`` | benchmark name |
 | ``tool`` | ``mixed-weighted``, ``assa`` or ``maboss`` |
 | ``run`` | observation index within the network/tool |
-| ``seed`` | HOAX stream seed or MaBoSS batch seed; blank for unseeded ASSA |
+| ``seed`` | HOAX per-trajectory seed or MaBoSS batch seed; blank for unseeded ASSA |
 | ``n_trajectories`` | trajectories in this observation |
 | ``start_s0`` | start state for this observation |
 | ``total_s`` | measured wall-clock |
@@ -317,17 +317,17 @@ class MixedWeightedWalker:
 def mixed_weighted_runs(network: str, net, pr, start, k, n, seed):
     """Run ``n`` mixed weighted trajectories and return per-trajectory rows.
 
-    The walker is :class:`MixedWeightedWalker` and the stream is seeded with
-    ``fastrand`` via :func:`hoax.util.PRG_SEED`.  Each trajectory is timed
-    separately; the aggregate sums those timings and event counts.
+    The walker is :class:`MixedWeightedWalker`.  Each trajectory is seeded
+    independently with ``seed + run`` via :func:`hoax.util.PRG_SEED` and is
+    timed separately; the aggregate sums those timings and event counts.
     """
-    PRG_SEED(seed)
     walker = MixedWeightedWalker(net, pr)
     # Same per-step export-to-/dev/null as the other walkers.
     sink = open(os.devnull, "w")
     raw_rows: list[dict] = []
     try:
         for run in range(1, n + 1):
+            PRG_SEED(seed + run)
             walker.init(state=start)
             prev = start
             cur = start
@@ -343,7 +343,7 @@ def mixed_weighted_runs(network: str, net, pr, start, k, n, seed):
                 "network": network,
                 "tool": "mixed-weighted",
                 "run": run,
-                "seed": seed,
+                "seed": seed + run,
                 "n_trajectories": 1,
                 "start_s0": start,
                 "total_s": elapsed,

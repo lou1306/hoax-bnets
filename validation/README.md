@@ -309,7 +309,7 @@ to select a subset and `--quick` for a fast smoke test.  For networks with
 Monte-Carlo estimate.  `submitted/lazy-timing-all.csv` contains one row
 per timing observation: 200 ASSA pairs and 200 mixed-weighted trajectories per
 network, plus one MaBoSS batch row per network.  The raw `seed` column reports
-the HOAX PRNG stream seed or MaBoSS batch seed; ASSA is unseeded and leaves it
+the HOAX per-trajectory seed or MaBoSS batch seed; ASSA is unseeded and leaves it
 blank.  `submitted/lazy-timing-summary.csv` is aggregated from those
 observations to one row per (network, tool) with `mixed-weighted`, `assa`, and
 `maboss`.
@@ -382,15 +382,15 @@ from it.
 
 | network | mixed weighted (s/event) | ASSA (s/event) | MaBoSS (s/event) |
 | --- | ---: | ---: | ---: |
-| `breast-cancer-bt549` | 6.43e-05 | 1.20e-03 | 9.62e-06 |
-| `breast-cancer-mdamb231` | 7.91e-05 | 2.03e-03 | 9.38e-06 |
-| `budding-yeast-cell-cycle` | 1.92e-05 | 2.36e-04 | 5.33e-06 |
-| `epithelial` | 5.05e-05 | 1.21e-03 | 2.33e-05 |
-| `immune-system` | 1.40e-04 | 2.40e-03 | 2.23e-05 |
-| `mammalian-cell-cycle` | 1.17e-04 | 5.12e-04 | 9.82e-06 |
-| `merge-hematopoiesis` | 3.79e-05 | 6.01e-04 | 2.78e-06 |
-| `pancreatic-cancer-reduced` | 2.09e-05 | 2.95e-04 | 3.61e-06 |
-| `tournier-apoptosis` | 2.08e-04 | 4.11e-04 | 1.15e-05 |
+| `breast-cancer-bt549` | 6.24e-05 | 1.20e-03 | 9.62e-06 |
+| `breast-cancer-mdamb231` | 7.95e-05 | 2.03e-03 | 9.38e-06 |
+| `budding-yeast-cell-cycle` | 1.77e-05 | 2.36e-04 | 5.33e-06 |
+| `epithelial` | 5.11e-05 | 1.21e-03 | 2.33e-05 |
+| `immune-system` | 1.39e-04 | 2.40e-03 | 2.23e-05 |
+| `mammalian-cell-cycle` | 1.03e-04 | 5.12e-04 | 9.82e-06 |
+| `merge-hematopoiesis` | 3.40e-05 | 6.01e-04 | 2.78e-06 |
+| `pancreatic-cancer-reduced` | 1.88e-05 | 2.95e-04 | 3.61e-06 |
+| `tournier-apoptosis` | 1.78e-04 | 4.11e-04 | 1.15e-05 |
 
 MaBoSS is `2.2-16x` cheaper per event than mixed weighted.  ASSA is
 `2-26x` more expensive than mixed weighted per event; its estimate remains
