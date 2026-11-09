@@ -1,6 +1,5 @@
 import os
 import re
-import stat
 import sys
 import tempfile
 from datetime import datetime
@@ -9,25 +8,12 @@ from pathlib import Path
 from random import choice
 from subprocess import PIPE, Popen
 
-from .util import parse_args, printout, seed_from_env
+from .util import parse_args, printout, seed_from_env, stdout_is_devnull
 
 
 DEFAULT_JAR = "bioLQM-0.8.1.jar"
 IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 HEADER_RE = re.compile(r"targets\s*,\s*factors", re.IGNORECASE)
-
-
-def stdout_is_devnull() -> bool:
-    """Whether the wrapper's stdout is the null device."""
-    try:
-        stdout_stat = os.fstat(sys.stdout.fileno())
-        null_stat = os.stat(os.devnull)
-    except (AttributeError, OSError, ValueError):
-        return False
-    return (
-        stat.S_ISCHR(stdout_stat.st_mode)
-        and stdout_stat.st_rdev == null_stat.st_rdev
-    )
 
 
 def find_jar() -> str:

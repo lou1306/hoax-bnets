@@ -8,11 +8,11 @@ which dominates the cost on large networks.
 import sys
 from datetime import datetime
 from pathlib import Path
-from random import choice, getrandbits
 
+import fastrand
 from biodivine_aeon import BooleanNetwork, AsynchronousGraph
 
-from .util import parse_args, printout, seed_from_env
+from .util import parse_args, printout, seed_from_env, stdout_is_devnull
 
 
 def load_network(fname: str, repair_graph: bool = False) -> BooleanNetwork:
@@ -79,43 +79,57 @@ def main():
 
     sorted_names = sorted(bn.variable_names())
     variables = list(graph.network_variables())
-    s = {name: choice([True, False]) for name in sorted_names}
+    s = {name: bool(fastrand.pcg32bounded(2)) for name in sorted_names}
     space = graph.mk_subspace(s)
-    for x in range(1, bound+1):
-        sys.stdout.write("".join("1" if s[name] else "0" for name in sorted_names))
-        sys.stdout.write("\n")
 
+    def advance(state, subspace):
         # AEON has no single "unstable variables" call, but `var_can_post`
         # gives the subset of states where one variable has a successor.
         # On a singleton state this is exactly the unstable-variable set.
         unstable = [var for var in variables
-                    if not graph.var_can_post(var, space).is_empty()]
+                    if not graph.var_can_post(var, subspace).is_empty()]
         if not unstable:
-            # AEON's asynchronous post only contains updates that change the
-            # state, so a fixed point has no outgoing edge.  In a total .bnet
-            # model this is a steady state, not a deadlock.
-            print("Reached a steady state.")
-            break
+            return None
 
         # One uniformly chosen unstable variable: this is the asynchronous
         # law, but only that variable's post is computed instead of the full
         # `graph.post(space)` set.
-        var = choice(unstable)
-        successors = graph.var_post(var, space)
+        var = unstable[fastrand.pcg32bounded(len(unstable))]
+        successors = graph.var_post(var, subspace)
         if successors.is_empty():
-            print("Reached a steady state.")
-            break
+            return None
 
+        seed = fastrand.pcg32() | (fastrand.pcg32() << 32)
         sample = next(
             successors.sample_items(
                 retained_variables=sorted_names,
-                seed=getrandbits(64),
+                seed=seed,
             )
         )
-        s = sample[1].to_named_dict()
-        space = graph.mk_subspace(s)
+        next_state = sample[1].to_named_dict()
+        return next_state, graph.mk_subspace(next_state)
+
+    if stdout_is_devnull():
+        for x in range(1, bound+1):
+            advanced = advance(s, space)
+            if advanced is None:
+                break
+            s, space = advanced
     else:
-        print("Bound reached.")
+        for x in range(1, bound+1):
+            sys.stdout.write(
+                "".join("1" if s[name] else "0" for name in sorted_names))
+            sys.stdout.write("\n")
+            advanced = advance(s, space)
+            if advanced is None:
+                # AEON's asynchronous post only contains updates that change
+                # the state, so a fixed point has no outgoing edge.  In a
+                # total .bnet model this is a steady state, not a deadlock.
+                print("Reached a steady state.")
+                break
+            s, space = advanced
+        else:
+            print("Bound reached.")
     toc = datetime.now()
     printout("aeon", Path(fname), x, toc - tic)
 

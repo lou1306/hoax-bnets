@@ -1,6 +1,7 @@
 import datetime
 import os
 import random
+import stat
 import sys
 from pathlib import Path
 
@@ -20,6 +21,19 @@ def seed_from_env() -> None:
     if seed is not None:
         random.seed(int(seed))
         fastrand.pcg32_seed(int(seed))
+
+
+def stdout_is_devnull() -> bool:
+    """Whether the walker's stdout is the null device."""
+    try:
+        stdout_stat = os.fstat(sys.stdout.fileno())
+        null_stat = os.stat(os.devnull)
+    except (AttributeError, OSError, ValueError):
+        return False
+    return (
+        stat.S_ISCHR(stdout_stat.st_mode)
+        and stdout_stat.st_rdev == null_stat.st_rdev
+    )
 
 
 def printout(tool: str, fname: Path, steps: int, time: datetime.timedelta):
