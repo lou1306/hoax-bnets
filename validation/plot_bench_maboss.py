@@ -38,7 +38,7 @@ NAMES = sorted([
 ])
 
 TOOLS = [
-    ("mixed-weighted", r"$\mathsf{Hbs}$", "mixed weighted", "#2a6fdb"),
+    ("mixed-weighted", r"$\mathsf{Hbl}$", "mixed weighted", "#2a6fdb"),
     ("assa", r"$\mathsf{As}$", "ASSA", "#d9a441"),
     ("maboss", r"$\mathsf{Mb}$", "MaBoSS", "#b4443c"),
 ]
@@ -85,7 +85,7 @@ def main() -> None:
         3, 3, figsize=set_size(347.12354, fraction=1.0, ratio=0.70),
         sharex=True)
     fig.subplots_adjust(left=0.10, right=0.995, bottom=0.14, top=0.99,
-                        wspace=0.26, hspace=0.30)
+                        wspace=0.34, hspace=0.30)
 
     for ax, name in zip(axes.flat, NAMES):
         frame = select(units, network=name)
@@ -101,7 +101,8 @@ def main() -> None:
         ax.set_xscale("log")
         ax.set_xlim(lower, upper)
         ax.set_title(name, fontsize=7.4, pad=2, fontfamily="monospace")
-        ax.tick_params(axis="both", labelsize=TICK, length=2)
+        ax.tick_params(axis="x", labelsize=TICK, length=2)
+        ax.tick_params(axis="y", labelsize=XTICK, length=0, pad=1)
         ax.set_yticks(ys)
         ax.set_yticklabels([label for _, label, _, _ in TOOLS],
                            fontsize=XTICK)
