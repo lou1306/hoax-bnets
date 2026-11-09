@@ -19,6 +19,7 @@ with an application to Boolean networks".
 * `BNetToPrime` (https://github.com/xstreck1/BNetToPrime/releases/tag/v1.0.0)
   on `PATH` (for PyBoolNet)
 * Java 11 or newer (for BioLQM and ASSA-PBN)
+* `g++` (for the native MaBoSS trajectory harness)
 * `uv` (for managed Python environments and all other tools)
 
 ## Setup
@@ -73,8 +74,10 @@ boolnet_random_walk/.venv/bin/plot_data \
 
 ### Validation
 
-The V3, Inf/Fin monitor, and 3-tool CTMC scripts and their outputs are
-documented in `validation/README.md`. From the repository root:
+The V3, Inf/Fin monitor, and 3-tool trajectory-generation scripts and their
+outputs are documented in `validation/README.md`. The MaBoSS trajectory harness
+downloads the pinned `libMaBoSS` release on first use and is cached under
+`~/.cache/hoax-cmsb26`. From the repository root:
 
 ```bash
 boolnet_random_walk/.venv/bin/python -m validation.ctmc

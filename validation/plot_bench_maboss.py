@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot the 3-tool CTMC runtime benchmark: mixed weighted vs ASSA-PBN vs MaBoSS.
+"""Plot the 3-tool trajectory-generation benchmark.
 
 Reads the aggregate ``submitted/lazy-timing-summary.csv`` (recomputed from
 ``submitted/lazy-timing-all.csv``) and writes
@@ -60,7 +60,7 @@ def _value(frame: pd.DataFrame, tool: str) -> float:
     row = select(frame, tool=tool)
     if row.empty:
         return float("nan")
-    value = row["per_event_s"].iat[0]
+    value = row["per_trajectory_s"].iat[0]
     return float("nan") if pd.isna(value) else float(value)
 
 
@@ -109,7 +109,7 @@ def main() -> None:
         for spine in ax.spines.values():
             spine.set_visible(False)
 
-    fig.supxlabel("Startup-adjusted per-event time (s)", fontsize=AXIS)
+    fig.supxlabel("Time per generated trajectory (s)", fontsize=AXIS)
 
     fig.savefig(FIGDIR / "lazy-timing.pdf", bbox_inches="tight")
     plt.close(fig)
@@ -118,19 +118,19 @@ def main() -> None:
     # --- numeric headline ---------------------------------------------------
     for name in NAMES:
         frame = select(units, network=name)
-        pe_mb = _value(frame, "maboss")
-        pe_opt = _value(frame, "mixed-weighted")
-        pe_assa = _value(frame, "assa")
-        if not np.isfinite(pe_mb) or not np.isfinite(pe_opt):
+        mb = _value(frame, "maboss")
+        hbs = _value(frame, "mixed-weighted")
+        assa = _value(frame, "assa")
+        if not np.isfinite(mb) or not np.isfinite(hbs):
             continue
         parts = [
-            f"{name}: MaBoSS {pe_mb:.2e} s/event",
-            f"mixed weighted {pe_opt:.2e} s/event "
-            f"({pe_opt / pe_mb:.1f}x)",
+            f"{name}: MaBoSS {mb:.2e} s/trajectory",
+            f"mixed weighted {hbs:.2e} s/trajectory "
+            f"({hbs / mb:.1f}x)",
         ]
-        if np.isfinite(pe_assa):
-            parts.append(f"ASSA {pe_assa:.2e} s/event "
-                         f"({pe_assa / pe_mb:.1f}x)")
+        if np.isfinite(assa):
+            parts.append(f"ASSA {assa:.2e} s/trajectory "
+                         f"({assa / mb:.1f}x)")
         print(" | ".join(parts), file=sys.stderr)
 
 

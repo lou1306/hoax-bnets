@@ -288,11 +288,12 @@ and a resource-limit row also records the specific `resource` and `detail`.
   the cost of a failed check from about 0.4 s to about 5 s.
 * `|B|` is the state width, including free inputs (e.g. 164 for `immune-system`).
 
-## 3-tool CTMC: per-unit cost of mixed weighted vs MaBoSS and ASSA-PBN
+## 3-tool trajectory-generation benchmark
 
-`bench_maboss.py` compares the wall-clock cost per unit of work for the
-mixed weighted kernel, ASSA-PBN, and MaBoSS on the same stuttering law.  Only
-the mixed weighted sampler (`mixed-weighted`) is reported.
+`bench_maboss.py` compares the wall-clock time needed to generate 200
+trajectories from the same fixed start state.  Every tool writes its state
+sequence to `/dev/null`; no occupancy, expected-event count, or per-event
+normalisation is used.
 
 ```sh
 boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
@@ -301,105 +302,84 @@ boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
 
 `--aggregate-only` rebuilds `submitted/lazy-timing-summary.csv` from the existing
-raw observations without rerunning the benchmark.
+raw observations without rerunning the benchmark.  The first run compiles two
+small batch harnesses:
+
+* `validation/AssaBatch.java` loads the weighted `.pbn` once and times only the
+  ASSA trajectory loop.  It needs `javac` and the ASSA jars already shipped in
+  `boolnet_random_walk`.
+* `validation/maboss_traj.cpp` calls the native `MaBEstEngine` and writes its
+  event trajectory to `/dev/null`.  It needs `g++` and downloads the pinned
+  `libMaBoSS-linux64` release to `~/.cache/hoax-cmsb26` on first use.  Set
+  `MABOSS_TRAJ` to an existing harness binary to skip the build.
 
 The benchmark runs on all nine benchmark networks.  Use `--networks NAME ...`
-to select a subset and `--quick` for a fast smoke test.  For networks with
-`|B| > 12`, the exact expected-event count is replaced by a Gillespie
-Monte-Carlo estimate.  `submitted/lazy-timing-all.csv` contains one row
-per timing observation: 200 ASSA pairs and 200 mixed-weighted trajectories per
-network, plus one MaBoSS batch row per network.  The raw `seed` column reports
-the HOAX per-trajectory seed or MaBoSS batch seed; ASSA is unseeded and leaves it
-blank.  `submitted/lazy-timing-summary.csv` is aggregated from those
-observations to one row per (network, tool) with `mixed-weighted`, `assa`, and
-`maboss`.
+to select a subset.
 
-All three samplers realise the same stuttering law (rates `lambda_i = 1`,
-horizon `h = 0.1`, time `t = 60.0`, so `k = 600` mixed weighted steps) from the same start
-state.  They differ in what one update event does:
+### Protocol
 
-* **mixed weighted** -- `BnetRunner` with `SamplingMode.STUTTERING` and
-  `p_i = 1 - exp(-lambda_i h)`.  A *step* is one parallel leap over the
-  horizon: it fires any subset of the currently unstable variables, or none.
-  The no-event branch tests the stutter mass `exp(-a(x)h)` first and only runs
-  the conditioned inverse-CDF descent on the event branch.
+* `N = 200` trajectories per network and tool.
+* Fixed start state for all three tools.  ASSA receives it as the initial
+  `StateBit` in the Java harness (the equivalent of `-initial`); MaBoSS gets it
+  through its `.cfg` `istate` declarations; HOAX is initialized directly.
+* Simulated interval `T = 60.0`; the step-based tools use `h = 0.1`, i.e. 600
+  steps per trajectory.
+* One timer surrounds the complete batch.  `per_trajectory_s` is
+  `total_s / 200`.
+* Model load, JVM startup, and native-engine construction are outside the timed
+  region for all three tools.
+* HOAX seeds each trajectory independently with `SEED_BASE + run`.  MaBoSS uses
+  one batch seed.  ASSA is unseeded but starts from the same fixed state.
 
-* **MaBoSS** -- the native continuous-time simulator realises the same CTMC as
-  a genuine single-event process: each *event* flips one variable and advances
-  time by an exponential amount.  MaBoSS batches `sample_count` trajectories
-  and returns their occupancy at time `t`; the Python API does not expose a
-  per-trajectory event count, so the number of events used to normalise its
-  wall-clock is the exact CTMC expected number of jumps,
-  `E[#events] = int_0^t E[exit_rate(X_s)] ds`, computed here from the same
-  `exp(s Q)` object used by :mod:`validation.ctmc`.  For networks with
-  `|B| > 12`, the dense `exp(s Q)` object is intractable and the event count is
-  estimated by a Gillespie Monte Carlo instead.
+### Trajectory shape
 
-* **ASSA-PBN** -- a native Java probabilistic-Boolean-network simulator.  The
-  benchmark writes the weighted `.pbn` on the fly with the *same* stuttering
-  law: each gene `v` gets predictor functions `p_v : f_v` (selection
-  probability `p_v = 1 - exp(-lambda_v h)`) and `1 - p_v : v` (hold its current
-  value), under `type=synchronous` updates.  ASSA's `-sim` mode exports one
-  trajectory.  Each timed run is paired with a zero-step run on the same
-  `.pbn`; the zero-step time is subtracted as JVM/model-load startup.
+* **mixed weighted** writes one state per time step, including stutter steps.
+* **ASSA-PBN** writes one state per synchronous step, including steps where the
+  state does not change.
+* **MaBoSS** writes one state per actual CTMC event.  It skips stutters, so its
+  trajectory contains fewer records.  That is MaBoSS's natural advantage and is
+  not compensated for by any event-count correction.
 
-**No monitoring in the timed region.**  The mixed weighted sampler never checks the
-monitored subspace while its timer is running: final states are recorded
-during the run and the membership test is applied after the timer stops.  The
-per-unit calibration disables monitoring entirely.  MaBoSS's occupancy
-post-processing is likewise outside its timed `sim.run()`/output region.
+### Output columns
 
-**Shared write protocol.**  The wall-timing harness discards every walker's
-stdout, so each tool emits one state per step with no consumer.  The benchmark
-mirrors that: `mixed_weighted_runs` writes `format_state` per step to `/dev/null`
-exactly as `hoaxbn` does, ASSA's `-sim` trajectory is sunk to `/dev/null`, and
-MaBoSS writes its per-tick `probtraj`/`fp`/`run` output tables to `/dev/null`.
-The two trajectory exporters therefore pay a per-event export; MaBoSS pays a
-coarser per-tick export (its in-process C-extension exposes no per-event
-trajectory -- `display_traj` is a no-op there), which is a genuine ~20% add-on
-to a run.
+`submitted/lazy-timing-all.csv` has one row per `(network, tool, run)`:
 
-**Shared start.**  ASSA's `-sim` CLI always starts from a *random* state and
-cannot be told which state to start from.  The benchmark therefore runs ASSA
-first, reads the sampled initial state `s0` from its trajectory, and hands `s0`
-to the mixed weighted and MaBoSS, so every tool starts from the same state.  `s0`
-is recorded in the output (`start_s0`).  Because ASSA is unseeded, `s0` changes
-from run to run; the per-unit-cost ratios are robust to this, but the exact
-occupancy values are not byte-reproducible.  ASSA's CLI cannot produce `N`
-trajectories from a fixed start, so it is a per-unit-cost and law-parity
-comparator only.
+| column | meaning |
+| --- | --- |
+| `network` | benchmark name |
+| `tool` | `mixed-weighted`, `assa` or `maboss` |
+| `run` | batch index |
+| `seed_first` | first per-trajectory seed, or the batch seed |
+| `seed_last` | last per-trajectory seed, or the batch seed |
+| `n_trajectories` | trajectories generated in this batch |
+| `start_s0` | fixed start state |
+| `total_s` | timed batch trajectory generation |
+| `per_trajectory_s` | `total_s / n_trajectories` |
+| `status` | `ok` |
+
+`submitted/lazy-timing-summary.csv` is aggregated from those observations to
+one row per `(network, tool)` with the same `N`, `total_s`, and
+`per_trajectory_s`.  The old `startup_s`, `adjusted_s`, `events`,
+`events_per_traj`, and `per_event_s` columns are gone.
 
 ### What the comparison shows
 
-Every pair uses exactly **N = 200 trajectories**.  Hbs and MaBoSS run those
-200 trajectories in one in-process batch.  ASSA runs 200 pairs of
-invocations: one zero-step invocation and one 600-step invocation per pair.
-The zero-step times are summed and subtracted from the 600-step total; the
-result is divided by the number of variable flips across the 200 trajectories.
-The per-observation `startup_s`, `adjusted_s`, `events`, and `per_event_s`
-are in `submitted/lazy-timing-all.csv`; the aggregate file is recomputed
-from it.
-
-| network | mixed weighted (s/event) | ASSA (s/event) | MaBoSS (s/event) |
+| network | mixed weighted (s/traj) | ASSA (s/traj) | MaBoSS (s/traj) |
 | --- | ---: | ---: | ---: |
-| `breast-cancer-bt549` | 6.24e-05 | 1.20e-03 | 9.62e-06 |
-| `breast-cancer-mdamb231` | 7.95e-05 | 2.03e-03 | 9.38e-06 |
-| `budding-yeast-cell-cycle` | 1.77e-05 | 2.36e-04 | 5.33e-06 |
-| `epithelial` | 5.11e-05 | 1.21e-03 | 2.33e-05 |
-| `immune-system` | 1.39e-04 | 2.40e-03 | 2.23e-05 |
-| `mammalian-cell-cycle` | 1.03e-04 | 5.12e-04 | 9.82e-06 |
-| `merge-hematopoiesis` | 3.40e-05 | 6.01e-04 | 2.78e-06 |
-| `pancreatic-cancer-reduced` | 1.88e-05 | 2.95e-04 | 3.61e-06 |
-| `tournier-apoptosis` | 1.78e-04 | 4.11e-04 | 1.15e-05 |
+| `breast-cancer-bt549` | 1.36e-02 | 1.78e-01 | 1.18e-03 |
+| `breast-cancer-mdamb231` | 1.39e-02 | 1.78e-01 | 1.21e-03 |
+| `budding-yeast-cell-cycle` | 3.48e-03 | 8.40e-03 | 4.38e-04 |
+| `epithelial` | 3.14e-02 | 4.52e-01 | 6.80e-03 |
+| `immune-system` | 1.79e-02 | 3.61e-01 | 1.99e-03 |
+| `mammalian-cell-cycle` | 1.81e-03 | 4.02e-03 | 2.14e-04 |
+| `merge-hematopoiesis` | 2.22e-03 | 8.23e-03 | 1.39e-04 |
+| `pancreatic-cancer-reduced` | 3.05e-03 | 1.08e-02 | 3.73e-04 |
+| `tournier-apoptosis` | 2.39e-03 | 5.08e-03 | 2.07e-04 |
 
-MaBoSS is `2.2-16x` cheaper per event than mixed weighted.  ASSA is
-`2-26x` more expensive than mixed weighted per event; its estimate remains
-startup-dominated because even a 600-step ASSA trajectory is short compared
-with the JVM/model-load cost.  The paired zero-step subtraction removes the
-startup, but the remaining adjusted time is still small.
-
-A mixed weighted *step* is a parallel leap and is a different unit from one
-event; `per_step_s` is not part of this table.
+MaBoSS is `4.6-16.1x` faster per generated trajectory than mixed weighted.
+ASSA is `2.1-20.2x` slower than mixed weighted and `18.8-181x` slower than
+MaBoSS per trajectory.  These are whole-trajectory comparisons: MaBoSS produces
+an event sequence, while the other two produce one record per time step.
 
 ### Caveats
 
@@ -407,41 +387,19 @@ event; `per_step_s` is not part of this table.
   implementation; MaBoSS is an optimised native library.  The benchmark
   quantifies prototype overhead, not an optimised mixed weighted
   implementation.
-* **No-event branch is law-exact and benchmark-local.**  The `mixed-weighted`
+* **No-event branch is law-exact and benchmark-local.**  The mixed weighted
   sampler lives in this directory and is validated against the exact raw
-  stuttering one-step law: the one-step total-variation between the mixed
-  weighted kernel and the exact row `unconditional_row` is below the
-  200,000-sample Monte-Carlo noise (`~0.001-0.002`) on both networks.  It
-  reuses the runner's cached changeable set so the sampler does not re-scan the
-  network each step.
-* **`step` vs `event`.**  A mixed weighted step and a MaBoSS event are not the same unit
-  of work (one is a time quantum, the other a single jump), so the per-step /
-  per-event columns are reported side by side and the per-event and
-  per-simulated-time aggregates are the honest comparisons.
-* **Event-count normalisation.**  MaBoSS does not report a per-trajectory
-  event count, so its per-event cost is wall-clock divided by the *exact* CTMC
-  expected jump count, not a measured average.
-* **Time alignment.**  MaBoSS records occupancy at the last tick before
-  `max_time`, so the benchmark sets `max_time = t + h` to put a tick exactly
-  at `t`; the extra `h` fraction of simulated time is a small, constant
-  overhead on the MaBoSS side.
-* **`CycD` dichotomy / free inputs.**  The cell-cycle free input `v_CycD` is
-  materialised as the self-loop `v_CycD, v_CycD` (a constant node) for the
-  MaBoSS bnet, matching hoax's parser.
-* **ASSA shared start / reproducibility.**  ASSA's `-sim` samples a fresh
-  random initial state and cannot be told a start, so the benchmark adopts that
-  state as the shared start for every tool (recorded as `start_s0` in the data
-  files).  Because ASSA is unseeded, the start -- and hence the exact occupancy
-  values -- changes run to run; the per-unit-cost ratios are stable.  A
-  fixed-point sample (no unstable variable) is rejected and resampled.
-* **Per-step export dominates the two CLI tools.**  ASSA's `-sim` writes the
-  complete per-step state vector to stdout and the output file; `mixed_weighted_batch`
-  writes `format_state` per step to `/dev/null`, matching `hoaxbn` under the
-  wall-timing harness.  Redirecting to `/dev/null` removes the destination but
-  not the formatting/write inside the process, so it stays in the timed region
-  and dominates.  MaBoSS pays a coarser per-tick export (its `probtraj` table,
-  `~20%` of a run); its in-process C-extension exposes no per-event trajectory
-  (`display_traj` is a no-op there), so there is no per-event stream to charge.
+  stuttering one-step law.
+* **Event trajectory only for MaBoSS.**  MaBoSS's native engine emits only
+  events, not stutter records.  The benchmark does not force it to emit 600
+  records per trajectory and does not normalise its time by an expected event
+  count.
+* **ASSA seeding.**  ASSA's Java batch harness is still unseeded, so its exact
+  trajectories are not byte-reproducible.  The fixed `-initial` state removes
+  the start-state variation that affected earlier versions.
+* **Harness build dependencies.**  A fresh checkout needs `javac` for the ASSA
+  batch harness and `g++` plus network access for the MaBoSS native harness.
+  Both are compiled once and cached.
 
 ## Conventions
 
