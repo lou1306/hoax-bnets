@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plot the V3 exact-enumeration results.
 
-Reads ``submitted/data-v3.csv`` and writes ``submitted/fig/ctmc.pdf``.
+Reads ``results/v3/data-v3.csv`` and writes ``results/v3/ctmc.pdf``.
 
 Run from the repository root (with the harness venv that ships matplotlib)::
 
@@ -22,8 +22,8 @@ from boolnet_random_walk.plot import set_size
 from validation.kernels import loglog_slope
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "submitted" / "data-v3.csv"
-FIG = ROOT / "submitted" / "fig" / "ctmc.pdf"
+DATA = ROOT / "results" / "v3" / "data-v3.csv"
+FIG = ROOT / "results" / "v3" / "ctmc.pdf"
 
 ASYMPTOTIC = 0.01
 

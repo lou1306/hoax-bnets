@@ -85,5 +85,6 @@ boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
 boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
 
-To regenerate the plots exactly as they appear in the manuscript, use the
-`csv` files and figures in the `submitted` directory.
+V3 outputs are written to the untracked `results/v3/` directory. To regenerate
+the other plots exactly as they appear in the manuscript, use the `csv` files
+and figures in the `submitted` directory.

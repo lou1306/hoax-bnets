@@ -27,7 +27,7 @@ Run from the repository root::
 
     python -m validation.ctmc
 
-Outputs ``submitted/data-v3.csv``.
+Outputs ``results/v3/data-v3.csv``.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ from validation.kernels import loglog_slope, unconditional_row
 from validation.nets import hetero_weights, networks
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "submitted" / "data-v3.csv"
+OUT = ROOT / "results" / "v3" / "data-v3.csv"
 
 # Horizon grid for the free small parameter:
 # p_i = 1 - exp(-lambda_i h) ~ lambda_i h for small h.

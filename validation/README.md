@@ -36,8 +36,8 @@ variable.  This is exactly the structure the raw mixed weighted kernel exposes (
 `models` enumeration only fires changeable variables).
 
 ```sh
-python -m validation.ctmc        # writes submitted/data-v3.csv
-python -m validation.plot_ctmc   # writes submitted/fig/ctmc.pdf
+python -m validation.ctmc        # writes results/v3/data-v3.csv
+python -m validation.plot_ctmc   # writes results/v3/ctmc.pdf
 ```
 
 ### What the comparison shows
@@ -106,7 +106,7 @@ The slopes in the figure legends are fit on `h <= 0.01` for the `O(h^2)` curves
 noise-free window `0.005 <= h <= 0.05` instead, because its tiny-h values are
 roundoff and would corrupt a `<= 0.01` fit.
 
-`data-v3.csv` has columns
+`results/v3/data-v3.csv` has columns
 
 | column | meaning |
 | --- | --- |
