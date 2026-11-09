@@ -1,4 +1,4 @@
-# Replication package for "AllSAT-based probabilistic trace sampling" etc.
+# Replication package
 
 Code and data for the manuscript *AllSAT-based probabilistic trace sampling
 for symbolic automata, with an application to Boolean networks*.
@@ -13,8 +13,7 @@ for symbolic automata, with an application to Boolean networks*.
 
 ## Dependencies
 
-- `BNetToPrime` on `PATH` for PyBoolNet.
-- Java 11 or newer for BioLQM and ASSA-PBN.
+- Java 11 or newer; the ASSA batch harness also needs `javac`.
 - `g++` for the native MaBoSS trajectory harness.
 - `uv` for Python environments.
 
@@ -31,6 +30,7 @@ uv sync
 
 ```bash
 find benchmarks -iname '*.bnet' -print0 \
+  | sort -z \
   | xargs -0 boolnet_random_walk/.venv/bin/bnet_stats \
   > submitted/benchmarks.csv
 ```
@@ -40,6 +40,9 @@ links each model to its upstream source.
 
 ### Eager wall-clock timing
 
+This is an example run; the committed `submitted/eager-timing-*.csv` files are
+the authoritative data. The submitted run used separate seed bases per tool
+group, so use the seeds recorded in the committed CSV for exact reproduction.
 From the repository root:
 
 ```bash
@@ -62,6 +65,7 @@ boolnet_random_walk/.venv/bin/python -m validation.ctmc
 boolnet_random_walk/.venv/bin/python -m validation.plot_ctmc
 boolnet_random_walk/.venv/bin/python -m validation.inf_monitor
 boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor
+boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor_times
 boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
 boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```

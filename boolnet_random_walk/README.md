@@ -46,7 +46,9 @@ statistics. The reported quantities are total time `T_total(N)`, startup cost
 `T_startup = T_total(1)`, and startup-adjusted per-step time
 `(T_total(N) - T_startup) / (N - 1)`.
 
-Run the timing comparison from the repository root:
+Run an example timing comparison from the repository root. The committed CSVs
+use separate seed bases per tool group; use their recorded seeds for exact
+reproduction.
 
 ```bash
 ./run-wall-timing.sh \
