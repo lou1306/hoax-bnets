@@ -61,8 +61,6 @@ See `boolnet_random_walk/README.md` for the walker protocol and CSV schema.
 ### Validation
 
 ```bash
-boolnet_random_walk/.venv/bin/python -m validation.ctmc
-boolnet_random_walk/.venv/bin/python -m validation.plot_ctmc
 boolnet_random_walk/.venv/bin/python -m validation.inf_monitor
 boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor
 boolnet_random_walk/.venv/bin/python -m validation.plot_inf_monitor_times
@@ -70,6 +68,5 @@ boolnet_random_walk/.venv/bin/python -m validation.bench_maboss
 boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
 
-V3 outputs go to the untracked `results/v3/` directory. The other validation
-artifacts are in `submitted/` and `submitted/fig/`. See
+Validation artifacts are in `submitted/` and `submitted/fig/`. See
 `validation/README.md` for protocols and current results.
