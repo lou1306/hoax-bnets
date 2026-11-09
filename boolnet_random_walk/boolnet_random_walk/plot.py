@@ -222,10 +222,10 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
             if not per_step.empty else None)
     if small:
         plot_step_panels(df, small, pretty_order, colors,
-                         out_dir / "timing-per-step-small.pdf", xlim=xlim)
+                         out_dir / "eager-per-step-small.pdf", xlim=xlim)
     if big:
         plot_step_panels(df, big, pretty_order, colors,
-                         out_dir / "timing-per-step-big.pdf", xlim=xlim)
+                         out_dir / "eager-per-step-big.pdf", xlim=xlim)
 
     # Fixed startup cost, box plot by tool (all models pooled).
     startup = all_df.copy()
@@ -251,7 +251,7 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
         ax.grid(axis="x", which="major", linewidth=0.3, alpha=0.35)
         ax.set_axisbelow(True)
         fig.subplots_adjust(left=0.075, right=0.995, top=0.97, bottom=0.14)
-        fig.savefig(out_dir / "timing-startup.pdf", bbox_inches="tight")
+        fig.savefig(out_dir / "eager-startup.pdf", bbox_inches="tight")
         plt.close(fig)
 
     print(f"Wrote timing box plots to {out_dir}")

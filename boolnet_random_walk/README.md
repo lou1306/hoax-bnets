@@ -122,17 +122,17 @@ time. Short traces remain in the raw file but are excluded from the long-run
 medians. The bound-hitting subset is kept in
 `submitted/eager-timing-all.csv`, the aggregate in
 `submitted/eager-timing-summary.csv`, and the figures in
-`submitted/fig/timing-all/`.
+`submitted/fig/` as `eager-*.pdf`.
 
 Plot the timing data:
 
 ```sh
 boolnet_random_walk/.venv/bin/plot_data \
-  --out-dir submitted/fig/timing-all results/timing-all.raw.csv
+  --out-dir submitted/fig results/timing-all.raw.csv
 ```
 
-This writes `timing-per-step-small.pdf` and `timing-per-step-big.pdf`
-(single-column stacks sharing the same log x-axis) and `timing-startup.pdf`.
+This writes `eager-per-step-small.pdf` and `eager-per-step-big.pdf`
+(single-column stacks sharing the same log x-axis) and `eager-startup.pdf`.
 The box plots show the median and interquartile range with 1.5 IQR whiskers;
 outliers are suppressed to keep the panels readable at paper size.
 

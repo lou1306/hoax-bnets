@@ -68,7 +68,7 @@ See `boolnet_random_walk/README.md` for the protocol and output format.
 
 ```bash
 boolnet_random_walk/.venv/bin/plot_data \
-  --out-dir submitted/fig/timing-all results/timing-all.raw.csv
+  --out-dir submitted/fig results/timing-all.raw.csv
 ```
 
 ### Validation
