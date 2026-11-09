@@ -300,15 +300,15 @@ boolnet_random_walk/.venv/bin/python -m validation.bench_maboss --aggregate-only
 boolnet_random_walk/.venv/bin/python -m validation.plot_bench_maboss
 ```
 
-`--aggregate-only` rebuilds `submitted/data-bench-units.csv` from the existing
+`--aggregate-only` rebuilds `submitted/lazy-timing-summary.csv` from the existing
 raw observations without rerunning the benchmark.
 
 The benchmark runs on all nine benchmark networks.  Use `--networks NAME ...`
 to select a subset and `--quick` for a fast smoke test.  For networks with
 `|B| > 12`, the exact expected-event count is replaced by a Gillespie
-Monte-Carlo estimate.  `submitted/data-bench-units-raw.csv` contains one row
+Monte-Carlo estimate.  `submitted/lazy-timing-all.csv` contains one row
 per timing observation: 200 ASSA pairs and 200 mixed-weighted trajectories per
-network, plus one MaBoSS batch row per network.  `submitted/data-bench-units.csv`
+network, plus one MaBoSS batch row per network.  `submitted/lazy-timing-summary.csv`
 is aggregated from those observations to one row per (network, tool) with
 `mixed-weighted`, `assa`, and `maboss`.
 
@@ -375,7 +375,7 @@ invocations: one zero-step invocation and one 600-step invocation per pair.
 The zero-step times are summed and subtracted from the 600-step total; the
 result is divided by the number of variable flips across the 200 trajectories.
 The per-observation `startup_s`, `adjusted_s`, `events`, and `per_event_s`
-are in `submitted/data-bench-units-raw.csv`; the aggregate file is recomputed
+are in `submitted/lazy-timing-all.csv`; the aggregate file is recomputed
 from it.
 
 | network | mixed weighted (s/event) | ASSA (s/event) | MaBoSS (s/event) |

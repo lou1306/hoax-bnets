@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Plot the 3-tool CTMC runtime benchmark: mixed weighted vs ASSA-PBN vs MaBoSS.
 
-Reads the aggregate ``submitted/data-bench-units.csv`` (recomputed from
-``submitted/data-bench-units-raw.csv``) and writes
-``submitted/fig/maboss-bench-runtime.pdf``.
+Reads the aggregate ``submitted/lazy-timing-summary.csv`` (recomputed from
+``submitted/lazy-timing-all.csv``) and writes
+``submitted/fig/lazy-timing.pdf``.
 
 Run from the repository root (with the harness venv that ships matplotlib)::
 
@@ -22,7 +22,7 @@ import pandas as pd
 from boolnet_random_walk.plot import set_size
 
 ROOT = Path(__file__).resolve().parents[1]
-UNITS = ROOT / "submitted" / "data-bench-units.csv"
+UNITS = ROOT / "submitted" / "lazy-timing-summary.csv"
 FIGDIR = ROOT / "submitted" / "fig"
 
 NAMES = sorted([
@@ -111,9 +111,9 @@ def main() -> None:
 
     fig.supxlabel("Startup-adjusted per-event time (s)", fontsize=AXIS)
 
-    fig.savefig(FIGDIR / "maboss-bench-runtime.pdf", bbox_inches="tight")
+    fig.savefig(FIGDIR / "lazy-timing.pdf", bbox_inches="tight")
     plt.close(fig)
-    print(f"wrote {FIGDIR / 'maboss-bench-runtime.pdf'}", file=sys.stderr)
+    print(f"wrote {FIGDIR / 'lazy-timing.pdf'}", file=sys.stderr)
 
     # --- numeric headline ---------------------------------------------------
     for name in NAMES:

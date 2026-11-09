@@ -66,7 +66,7 @@ comparator only.
 
 Output columns.
 
-``submitted/data-bench-units-raw.csv`` -- one row per timing observation:
+``submitted/lazy-timing-all.csv`` -- one row per timing observation:
 
 | column | meaning |
 | --- | --- |
@@ -89,7 +89,7 @@ MaBoSS contributes one row per network because its native API times a batch
 of 200 trajectories at once.  MaBoSS's event count is the exact CTMC expected
 number of jumps, scaled by the batch size.
 
-``submitted/data-bench-units.csv`` -- aggregated to one row per (network, tool):
+``submitted/lazy-timing-summary.csv`` -- aggregated to one row per (network, tool):
 
 | column | meaning |
 | --- | --- |
@@ -143,8 +143,8 @@ from validation.ctmc import generator
 from validation.nets import benchmark_networks, model_path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_UNITS = ROOT / "submitted" / "data-bench-units.csv"
-OUT_RAW = ROOT / "submitted" / "data-bench-units-raw.csv"
+OUT_SUMMARY = ROOT / "submitted" / "lazy-timing-summary.csv"
+OUT_RAW = ROOT / "submitted" / "lazy-timing-all.csv"
 
 RAW_FIELDS = [
     "network",
@@ -744,20 +744,20 @@ def main(argv=None) -> None:
         "--out-raw", type=Path, default=OUT_RAW,
         help="Per-observation CSV.")
     parser.add_argument(
-        "--out-units", type=Path, default=OUT_UNITS,
-        help="Aggregated per-unit-cost CSV.")
+        "--out-summary", type=Path, default=OUT_SUMMARY,
+        help="Aggregated timing summary CSV.")
     parser.add_argument(
         "--aggregate-only", action="store_true",
-        help="Recompute --out-units from --out-raw without benchmarking.")
+        help="Recompute --out-summary from --out-raw without benchmarking.")
     args = parser.parse_args(argv)
 
     if args.aggregate_only:
         with args.out_raw.open(newline="") as handle:
             raw_rows = list(csv.DictReader(handle))
         summary_rows = aggregate_rows(raw_rows)
-        write_csv(args.out_units, SUMMARY_FIELDS, summary_rows)
+        write_csv(args.out_summary, SUMMARY_FIELDS, summary_rows)
         print(
-            f"wrote {len(summary_rows)} aggregate rows to {args.out_units} "
+            f"wrote {len(summary_rows)} aggregate rows to {args.out_summary} "
             f"from {len(raw_rows)} raw rows in {args.out_raw}",
             file=sys.stderr)
         return
@@ -813,11 +813,11 @@ def main(argv=None) -> None:
 
     summary_rows = aggregate_rows(raw_rows)
     write_csv(args.out_raw, RAW_FIELDS, raw_rows)
-    write_csv(args.out_units, SUMMARY_FIELDS, summary_rows)
+    write_csv(args.out_summary, SUMMARY_FIELDS, summary_rows)
 
     print(
         f"wrote {len(raw_rows)} raw rows to {args.out_raw} and "
-        f"{len(summary_rows)} aggregate rows to {args.out_units}",
+        f"{len(summary_rows)} aggregate rows to {args.out_summary}",
         file=sys.stderr)
     for row in summary_rows:
         print(
