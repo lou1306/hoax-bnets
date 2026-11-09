@@ -187,8 +187,7 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
     """Plot startup-adjusted per-step times as small-multiple box plots."""
     df = read_timing_files(files)
     required = {
-        "tool", "network", "bound", "fixed_s", "per_step_s",
-        "hit_bound", "status",
+        "tool", "network", "bound", "startup_s", "per_step_s", "status",
     }
     missing = required - set(df.columns)
     if missing:
@@ -202,9 +201,9 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
     colors = tool_colors(pretty_order)
     df["tool"] = df["tool"].apply(lambda t: PRETTY_TOOL_NAMES.get(t, t))
     all_df = df.copy()
-    df = df[(df["status"] == "ok") & (df["hit_bound"] == True)].copy()  # noqa: E712,E501
+    df = df[df["status"] == "ok"].copy()
     if df.empty:
-        print("No bound-hitting timing rows to plot.")
+        print("No successful bound-hitting timing rows to plot.")
         return
     present = set(df["network"].values.tolist())
     models = [model for model in MODEL_ORDER if model in present]
@@ -227,10 +226,11 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
         plot_step_panels(df, big, pretty_order, colors,
                          out_dir / "eager-per-step-big.pdf", xlim=xlim)
 
-    # Fixed startup cost, box plot by tool (all models pooled).
+    # Startup cost, box plot by tool (all models pooled).
     startup = all_df.copy()
-    startup["fixed_s"] = pd.to_numeric(startup["fixed_s"], errors="coerce")
-    startup = startup[startup["fixed_s"] > 0]
+    startup["startup_s"] = pd.to_numeric(
+        startup["startup_s"], errors="coerce")
+    startup = startup[startup["startup_s"] > 0]
     if not startup.empty:
         tools_found = set(startup["tool"].values.tolist())
         order = [SHORT_TOOL_NAMES.get(t, t) for t in pretty_order
@@ -240,11 +240,11 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
         fig, ax = plt.subplots(
             figsize=set_size(347.12354, fraction=1.0, ratio=0.55))
         sns.boxplot(
-            data=startup, x="fixed_s", y="tool", hue="tool",
+            data=startup, x="startup_s", y="tool", hue="tool",
             palette=colors, legend=False, log_scale=True,
             showfliers=False, linewidth=0.7, width=0.8,
             order=order, hue_order=order, ax=ax)
-        ax.set_xlabel("Fixed cost (s)", fontsize=TITLE_SIZE)
+        ax.set_xlabel("Startup cost (s)", fontsize=TITLE_SIZE)
         ax.set_ylabel(None)
         ax.tick_params(axis="both", labelsize=TICK_LABEL_SIZE, length=2,
                        pad=1)

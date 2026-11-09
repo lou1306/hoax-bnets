@@ -36,19 +36,15 @@ SUPPORTED_TOOLS = {
 }
 
 RAW_FIELDS = [
-    "tool",
     "network",
-    "path",
+    "tool",
     "bound",
     "run",
     "seed",
-    "fixed_steps",
-    "total_steps",
     "total_s",
-    "fixed_s",
+    "startup_s",
     "adjusted_s",
     "per_step_s",
-    "hit_bound",
     "status",
 ]
 
@@ -143,7 +139,7 @@ def model_name(summary: dict[str, str] | None, path: Path) -> str:
 
 def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
                  fixed: dict[str, object], total: dict[str, object],
-                 fixed_steps: int | None, total_steps: int | None) -> dict:
+                 total_steps: int | None) -> dict:
     fixed_ok = bool(fixed["ok"] and fixed["summary"])
     total_ok = bool(total["ok"] and total["summary"])
     total_summary = total["summary"] if total_ok else None
@@ -151,12 +147,12 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
     tool_name = (total_summary or fixed_summary or {}).get("tool", tool)
     report_model = model_name(total_summary or fixed_summary, bnet)
 
-    fixed_s = float(fixed["elapsed"]) if fixed_ok else None
+    startup_s = float(fixed["elapsed"]) if fixed_ok else None
     total_s = float(total["elapsed"]) if total_ok else None
     adjusted_s = None
     per_step_s = None
-    if fixed_s is not None and total_s is not None:
-        adjusted_s = total_s - fixed_s
+    if startup_s is not None and total_s is not None:
+        adjusted_s = total_s - startup_s
         if bound > 1:
             per_step_s = adjusted_s / (bound - 1)
 
@@ -172,16 +168,13 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
         status = "ok"
 
     return {
-        "tool": tool_name,
         "network": report_model,
-        "path": str(bnet),
+        "tool": tool_name,
         "bound": bound,
         "run": run,
         "seed": seed,
-        "fixed_steps": fixed_steps if fixed_steps is not None else "",
-        "total_steps": total_steps if total_steps is not None else "",
         "total_s": f"{total_s:.9f}" if total_s is not None else "",
-        "fixed_s": f"{fixed_s:.9f}" if fixed_s is not None else "",
+        "startup_s": f"{startup_s:.9f}" if startup_s is not None else "",
         "adjusted_s": f"{adjusted_s:.9f}" if adjusted_s is not None else "",
         "per_step_s": f"{per_step_s:.12f}" if per_step_s is not None else "",
         "hit_bound": total_steps == bound,
@@ -201,7 +194,7 @@ def write_summary(rows: list[dict], out: Path, bound: int) -> None:
         "n_attempts",
         "n_long",
         "long_fraction",
-        "fixed_median_s",
+        "startup_median_s",
         "total_median_s",
         "adjusted_median_s",
         "per_step_median_s",
@@ -217,9 +210,9 @@ def write_summary(rows: list[dict], out: Path, bound: int) -> None:
                 row for row in group
                 if row["status"] == "ok" and row["hit_bound"]
             ]
-            fixed_values = [
-                float(row["fixed_s"]) for row in group
-                if row["fixed_s"] not in ("", None)
+            startup_values = [
+                float(row["startup_s"]) for row in group
+                if row["startup_s"] not in ("", None)
             ]
             total_values = [float(row["total_s"]) for row in long_rows]
             adjusted_values = [float(row["adjusted_s"]) for row in long_rows]
@@ -238,9 +231,9 @@ def write_summary(rows: list[dict], out: Path, bound: int) -> None:
                 "n_long": len(long_rows),
                 "long_fraction": (
                     len(long_rows) / len(group) if group else 0.0),
-                "fixed_median_s": (
-                    f"{statistics.median(fixed_values):.9f}"
-                    if fixed_values else ""),
+                "startup_median_s": (
+                    f"{statistics.median(startup_values):.9f}"
+                    if startup_values else ""),
                 "total_median_s": (
                     f"{statistics.median(total_values):.9f}"
                     if total_values else ""),
@@ -351,7 +344,8 @@ def main(argv: list[str] | None = None) -> int:
 
     with args.out.open("w", newline="") as handle:
         writer = csv.DictWriter(
-            handle, fieldnames=RAW_FIELDS, lineterminator="\n")
+            handle, fieldnames=RAW_FIELDS, lineterminator="\n",
+            extrasaction="ignore")
         writer.writeheader()
 
         def measure(bnet: Path, run: int, tool: str) -> dict:
@@ -360,10 +354,6 @@ def main(argv: list[str] | None = None) -> int:
             long_cmd = command_for(tool, args.venv, bnet, args.bound)
             print(f"[{run}/{args.runs}] {tool} {bnet}", file=sys.stderr)
             fixed = run_command(fixed_cmd, seed, args.timeout)
-            fixed_summary = fixed["summary"]
-            fixed_steps = (
-                int(fixed_summary["steps"])
-                if fixed_summary is not None else None)
             if args.bound == 1:
                 total = fixed
             else:
@@ -374,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
                 if total_summary is not None else None)
             row = measured_row(
                 tool, bnet, args.bound, run, seed,
-                fixed, total, fixed_steps, total_steps)
+                fixed, total, total_steps)
             rows.append(row)
             writer.writerow(row)
             handle.flush()

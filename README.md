@@ -53,7 +53,7 @@ directory in the upstream Biodivine or PyBoolNet repository.
 ### Wall-clock timings
 
 The timing experiments use `run-wall-timing.sh`, which times complete child
-processes and separates fixed startup cost from the per-step cost. From the
+processes and separates startup cost from the per-step cost. From the
 repository root:
 
 ```bash

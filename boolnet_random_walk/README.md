@@ -83,14 +83,14 @@ stderr. The launch path is the virtual environment's entry point directly
 
 For each seed the harness runs two processes:
 
-* a fixed-cost control at `bound=1`, which includes interpreter/JVM startup,
+* a startup-control run at `bound=1`, which includes interpreter/JVM startup,
   model parsing, and one emitted state; and
 * the long run at `--bound N`.
 
 Only long runs whose reported `steps` equal `N` enter the long-run statistics.
-Fixed-cost controls may stop earlier. The reported quantities are the external
-total `T_total(N)`, the fixed cost `T_fixed = T_total(1)`, and the
-startup-adjusted per-step time `(T_total(N) - T_fixed) / (N - 1)`. The
+Startup-control runs may stop earlier. The reported quantities are the external
+total `T_total(N)`, the startup cost `T_startup = T_total(1)`, and the
+startup-adjusted per-step time `(T_total(N) - T_startup) / (N - 1)`. The
 subtraction removes the fixed emission (and, for most walkers, the first
 update computation), so the per-step number is a decomposition of the measured
 wall time, not a regression estimate.
@@ -114,15 +114,28 @@ bound-hitting runs; `--runs` acts as the maximum attempt cap. This avoids
 spending the same number of attempts on pairs that almost always reach the
 bound.
 
-The raw CSV has one row per network/tool/run with `total_s`, `fixed_s`,
-`adjusted_s`, `per_step_s`, the reported step counts, and a status. The
-summary CSV contains, per network and tool, the number of bound-hitting
-traces, the median fixed cost, total wall time, adjusted time, and per-step
-time. Short traces remain in the raw file but are excluded from the long-run
-medians. The bound-hitting subset is kept in
+The raw CSV has one row per network/tool/run with the compact schema
+
+```text
+network,tool,bound,run,seed,total_s,startup_s,adjusted_s,per_step_s,status
+```
+
+`path`, the startup/long step counts, and the redundant `hit_bound` flag are
+not written; `status=ok` implies that the long run reached `bound`. The summary
+CSV contains, per network and tool, the number of bound-hitting traces, the
+median startup cost, total wall time, adjusted time, and per-step time. Short
+traces remain in the raw file with a non-`ok` status but are excluded from the
+long-run medians. The bound-hitting subset is kept in
 `submitted/eager-timing-all.csv`, the aggregate in
 `submitted/eager-timing-summary.csv`, and the figures in
 `submitted/fig/` as `eager-*.pdf`.
+
+To normalise an older raw CSV produced before this schema change:
+
+```sh
+boolnet_random_walk/.venv/bin/python -m boolnet_random_walk.process_eager_timing \
+  submitted/eager-timing-all.csv
+```
 
 Plot the timing data:
 
