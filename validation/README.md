@@ -313,7 +313,7 @@ is aggregated from those observations to one row per (network, tool) with
 `mixed-weighted`, `assa`, and `maboss`.
 
 All three samplers realise the same stuttering law (rates `lambda_i = 1`,
-horizon `h = 0.1`, time `t = 48.0`, so `k = 480` mixed weighted steps) from the same start
+horizon `h = 0.1`, time `t = 60.0`, so `k = 600` mixed weighted steps) from the same start
 state.  They differ in what one update event does:
 
 * **mixed weighted** -- `BnetRunner` with `SamplingMode.STUTTERING` and
@@ -371,8 +371,8 @@ comparator only.
 
 Every pair uses exactly **N = 200 trajectories**.  Hbs and MaBoSS run those
 200 trajectories in one in-process batch.  ASSA runs 200 pairs of
-invocations: one zero-step invocation and one 480-step invocation per pair.
-The zero-step times are summed and subtracted from the 480-step total; the
+invocations: one zero-step invocation and one 600-step invocation per pair.
+The zero-step times are summed and subtracted from the 600-step total; the
 result is divided by the number of variable flips across the 200 trajectories.
 The per-observation `startup_s`, `adjusted_s`, `events`, and `per_event_s`
 are in `submitted/data-bench-units-raw.csv`; the aggregate file is recomputed
@@ -380,19 +380,19 @@ from it.
 
 | network | mixed weighted (s/event) | ASSA (s/event) | MaBoSS (s/event) |
 | --- | ---: | ---: | ---: |
-| `breast-cancer-bt549` | 4.78e-05 | 1.11e-03 | 1.48e-05 |
-| `breast-cancer-mdamb231` | 7.14e-05 | 1.86e-03 | 1.13e-05 |
-| `budding-yeast-cell-cycle` | 1.91e-05 | 2.91e-04 | 5.40e-06 |
-| `epithelial` | 4.97e-05 | 1.16e-03 | 2.23e-05 |
-| `immune-system` | 1.01e-04 | 2.01e-03 | 2.17e-05 |
-| `mammalian-cell-cycle` | 1.98e-05 | 5.97e-04 | 4.79e-06 |
-| `merge-hematopoiesis` | 3.38e-05 | 6.31e-04 | 3.34e-06 |
-| `pancreatic-cancer-reduced` | 2.09e-05 | 3.14e-04 | 3.82e-06 |
-| `tournier-apoptosis` | 2.06e-05 | 3.82e-04 | 4.00e-06 |
+| `breast-cancer-bt549` | 6.43e-05 | 1.20e-03 | 9.62e-06 |
+| `breast-cancer-mdamb231` | 7.91e-05 | 2.03e-03 | 9.38e-06 |
+| `budding-yeast-cell-cycle` | 1.92e-05 | 2.36e-04 | 5.33e-06 |
+| `epithelial` | 5.05e-05 | 1.21e-03 | 2.33e-05 |
+| `immune-system` | 1.40e-04 | 2.40e-03 | 2.23e-05 |
+| `mammalian-cell-cycle` | 1.17e-04 | 5.12e-04 | 9.82e-06 |
+| `merge-hematopoiesis` | 3.79e-05 | 6.01e-04 | 2.78e-06 |
+| `pancreatic-cancer-reduced` | 2.09e-05 | 2.95e-04 | 3.61e-06 |
+| `tournier-apoptosis` | 2.08e-04 | 4.11e-04 | 1.15e-05 |
 
-MaBoSS is `2.2-10x` cheaper per event than mixed weighted.  ASSA is
-`15-30x` more expensive than mixed weighted per event; its estimate remains
-startup-dominated because even a 480-step ASSA trajectory is short compared
+MaBoSS is `2.2-16x` cheaper per event than mixed weighted.  ASSA is
+`2-26x` more expensive than mixed weighted per event; its estimate remains
+startup-dominated because even a 600-step ASSA trajectory is short compared
 with the JVM/model-load cost.  The paired zero-step subtraction removes the
 startup, but the remaining adjusted time is still small.
 

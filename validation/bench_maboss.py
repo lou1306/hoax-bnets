@@ -190,9 +190,9 @@ BENCH_NETWORKS = [
 ]
 EXACT_MAX_N = 12
 
-# ASSA's JVM startup dominates at t=3.0; t=48.0 (480 steps) is the smallest
-# tested horizon whose startup-adjusted ASSA totals remain positive.
-BENCH_T = 48.0
+# ASSA's JVM startup dominates at t=3.0; t=60.0 (600 steps) leaves a
+# comfortable margin above the startup-adjusted noise floor.
+BENCH_T = 60.0
 BENCH_H = 0.1
 BENCH_K = round(BENCH_T / BENCH_H)
 
