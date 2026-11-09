@@ -1,4 +1,6 @@
 import sys
+from pathlib import Path
+from urllib.parse import quote
 
 # from pyboolnet.file_exchange import bnet2primes
 from bnet2hoa.bnet import bnet2sympy
@@ -8,9 +10,25 @@ import sympy
 
 from .names import canonical_from_path
 
+BIODIVINE_BASE = (
+    "https://github.com/sybila/biodivine-boolean-models/tree/main/models")
+PYBOOLNET_TOURNIER = (
+    "https://github.com/hklarner/pyboolnet/tree/master/"
+    "pyboolnet/repository/tournier_apoptosis")
+
 
 def name_of(file: str) -> str:
     return canonical_from_path(file)
+
+
+def provenance_of(file: str) -> str:
+    """Return the upstream benchmark directory for a ``.bnet`` file."""
+    directory = Path(file).parent.name
+    if directory == "tournier_apoptosis":
+        return PYBOOLNET_TOURNIER
+    if directory.startswith("[id-"):
+        return f"{BIODIVINE_BASE}/{quote(directory, safe='')}"
+    return ""
 
 
 def main():
@@ -20,7 +38,7 @@ def main():
 
     files = sorted(sys.argv[1:], key=name_of)
     print("name,variables,inputs,avg_degree,max_degree,avg_betweenness,"
-          "max_betweenness")
+          "max_betweenness,provenance")
 
     for file in files:
         functions, symbols = bnet2sympy(file)
@@ -47,4 +65,4 @@ def main():
 
         print(f"{name_of(file)},{variables},{len(inputs)},"
               f"{avg_degree:.2f},{max(degrees)},{sum(btw)/len(btw):.2f},"
-              f"{max(btw):.2f}")
+              f"{max(btw):.2f},{provenance_of(file)}")

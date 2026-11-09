@@ -46,7 +46,8 @@ find ../benchmarks -iname "*.bnet" | xargs uv run bnet_stats \
 The `variables` column counts all variables, including inputs. The `inputs`
 column is the subset of variables that are inputs, including free inputs
 (right-hand-side-only symbols) and inputs with an explicit constant or
-identity update rule.
+identity update rule. The `provenance` column links to the benchmark
+directory in the upstream Biodivine or PyBoolNet repository.
 
 ### Wall-clock timings
 
