@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Box plots of per-case Inf/Fin monitor time as if computed separately.
 
-Reads ``submitted/data-inf-monitor.csv`` and writes two figures::
+Reads ``submitted/inf-monitor-all.csv`` and writes two figures::
 
     submitted/fig/inf-monitor-times-small.pdf
     submitted/fig/inf-monitor-times-large.pdf
@@ -40,7 +40,7 @@ rc("text", usetex=True)
 rc("font", family="serif", size=11)
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "submitted" / "data-inf-monitor.csv"
+DATA = ROOT / "submitted" / "inf-monitor-all.csv"
 FIGDIR = ROOT / "submitted" / "fig"
 
 GROUPS = ("small", "large")

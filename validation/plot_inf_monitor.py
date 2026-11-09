@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plot the Inf/Fin monitor evaluation as a row-normalized heatmap.
 
-Reads ``submitted/data-inf-monitor.csv`` and writes
+Reads ``submitted/inf-monitor-all.csv`` and writes
 ``submitted/fig/inf-monitor.pdf``.
 
 Rows are networks, ordered by group and state width.  Columns are monitor
@@ -27,7 +27,7 @@ rc("text", usetex=True)
 rc("font", family="serif", size=12)
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "submitted" / "data-inf-monitor.csv"
+DATA = ROOT / "submitted" / "inf-monitor-all.csv"
 FIGDIR = ROOT / "submitted" / "fig"
 
 STATUS_KEYS = (

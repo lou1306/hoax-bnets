@@ -56,7 +56,7 @@ symbolic engine per group.
 
 Outputs:
 
-- `submitted/data-inf-monitor.csv`
+- `submitted/inf-monitor-all.csv`
 - `submitted/inf-monitor-summary.csv`
 - `submitted/fig/inf-monitor.pdf`
 - `submitted/fig/inf-monitor-times-{small,large}.pdf`

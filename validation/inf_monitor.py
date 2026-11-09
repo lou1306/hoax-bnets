@@ -81,7 +81,7 @@ from validation.nets import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_DATA = ROOT / "submitted" / "data-inf-monitor.csv"
+OUT_DATA = ROOT / "submitted" / "inf-monitor-all.csv"
 OUT_SUMMARY = ROOT / "submitted" / "inf-monitor-summary.csv"
 
 SMALL_NETWORKS = [
