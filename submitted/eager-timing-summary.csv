@@ -1,4 +1,4 @@
-model,tool,bound,n_attempts,n_long,long_fraction,fixed_median_s,total_median_s,adjusted_median_s,per_step_median_s,total_per_step_median_s
+network,tool,bound,n_attempts,n_long,long_fraction,fixed_median_s,total_median_s,adjusted_median_s,per_step_median_s,total_per_step_median_s
 breast-cancer-bt549,aeon,10000,20,20,1.0,0.064495896,8.029784908,7.967590531,0.000796838737,0.000802978491
 breast-cancer-bt549,biolqm,10000,100,100,1.0,0.521087414,1.732063308,1.208213296,0.000120833413,0.000173206331
 breast-cancer-bt549,hoaxbn,10000,100,100,1.0,0.084534507,0.535248374,0.448689034,0.000044873391,0.000053524837

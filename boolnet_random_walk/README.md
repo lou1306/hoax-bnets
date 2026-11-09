@@ -109,14 +109,14 @@ Omit `--hoax-pythonpath` after installing the local checkout editable into the
 harness environment. `hoaxbn` and `pyboolnet` are the mixed comparators; the
 other four walkers are asynchronous.
 
-`--target-long 100` keeps sampling each model/tool pair until it has 100
+`--target-long 100` keeps sampling each network/tool pair until it has 100
 bound-hitting runs; `--runs` acts as the maximum attempt cap. This avoids
 spending the same number of attempts on pairs that almost always reach the
 bound.
 
-The raw CSV has one row per model/tool/run with `total_s`, `fixed_s`,
+The raw CSV has one row per network/tool/run with `total_s`, `fixed_s`,
 `adjusted_s`, `per_step_s`, the reported step counts, and a status. The
-summary CSV contains, per model and tool, the number of bound-hitting
+summary CSV contains, per network and tool, the number of bound-hitting
 traces, the median fixed cost, total wall time, adjusted time, and per-step
 time. Short traces remain in the raw file but are excluded from the long-run
 medians. The bound-hitting subset is kept in

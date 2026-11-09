@@ -1,4 +1,4 @@
-tool,model,path,bound,run,seed,fixed_steps,total_steps,total_s,fixed_s,adjusted_s,per_step_s,hit_bound,status
+tool,network,path,bound,run,seed,fixed_steps,total_steps,total_s,fixed_s,adjusted_s,per_step_s,hit_bound,status
 aeon,breast-cancer-bt549,benchmarks/[id-236]__[var-109]__[in-8]__[BREAST-CANCER-SIGNALLING-PATHWAYS-BT549-COMPLETE]/model.bnet,10000,1,800001,1,10000,8.109783365,0.064897299,8.044886066,0.000804569063,True,ok
 aeon,breast-cancer-bt549,benchmarks/[id-236]__[var-109]__[in-8]__[BREAST-CANCER-SIGNALLING-PATHWAYS-BT549-COMPLETE]/model.bnet,10000,2,800002,1,10000,7.823865446,0.067395920,7.756469526,0.000775724525,True,ok
 aeon,breast-cancer-bt549,benchmarks/[id-236]__[var-109]__[in-8]__[BREAST-CANCER-SIGNALLING-PATHWAYS-BT549-COMPLETE]/model.bnet,10000,3,800003,1,10000,7.909116927,0.059022110,7.850094817,0.000785087991,True,ok

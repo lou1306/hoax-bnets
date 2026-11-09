@@ -37,7 +37,7 @@ SUPPORTED_TOOLS = {
 
 RAW_FIELDS = [
     "tool",
-    "model",
+    "network",
     "path",
     "bound",
     "run",
@@ -173,7 +173,7 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
 
     return {
         "tool": tool_name,
-        "model": report_model,
+        "network": report_model,
         "path": str(bnet),
         "bound": bound,
         "run": run,
@@ -192,10 +192,10 @@ def measured_row(tool: str, bnet: Path, bound: int, run: int, seed: int,
 def write_summary(rows: list[dict], out: Path, bound: int) -> None:
     grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for row in rows:
-        grouped[(str(row["model"]), str(row["tool"]))].append(row)
+        grouped[(str(row["network"]), str(row["tool"]))].append(row)
 
     fields = [
-        "model",
+        "network",
         "tool",
         "bound",
         "n_attempts",
@@ -209,9 +209,10 @@ def write_summary(rows: list[dict], out: Path, bound: int) -> None:
     ]
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(
+            handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
-        for (model, tool), group in sorted(grouped.items()):
+        for (network, tool), group in sorted(grouped.items()):
             long_rows = [
                 row for row in group
                 if row["status"] == "ok" and row["hit_bound"]
@@ -230,7 +231,7 @@ def write_summary(rows: list[dict], out: Path, bound: int) -> None:
                 float(row["total_s"]) / bound for row in long_rows
             ]
             writer.writerow({
-                "model": model,
+                "network": network,
                 "tool": tool,
                 "bound": bound,
                 "n_attempts": len(group),
@@ -268,11 +269,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Tool names to run (default: the full-async set).")
     parser.add_argument(
         "--runs", type=int, default=3,
-        help="Maximum attempts per model and tool; with --target-long, "
+        help="Maximum attempts per network and tool; with --target-long, "
              "sampling stops earlier once the target is reached.")
     parser.add_argument(
         "--target-long", type=int, default=None,
-        help="Keep sampling each model/tool pair until this many "
+        help="Keep sampling each network/tool pair until this many "
              "bound-hitting runs have been collected.")
     parser.add_argument(
         "--bound", type=int, default=10000,
@@ -349,7 +350,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Summary: {args.summary}", file=sys.stderr)
 
     with args.out.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=RAW_FIELDS)
+        writer = csv.DictWriter(
+            handle, fieldnames=RAW_FIELDS, lineterminator="\n")
         writer.writeheader()
 
         def measure(bnet: Path, run: int, tool: str) -> dict:
@@ -411,13 +413,13 @@ def main(argv: list[str] | None = None) -> int:
             ]
             if incomplete:
                 print(
-                    f"warning: {len(incomplete)} model/tool pair(s) did not "
+                    f"warning: {len(incomplete)} network/tool pair(s) did not "
                     f"reach {args.target_long} long runs in {args.runs} "
                     f"attempts", file=sys.stderr)
 
     write_summary(rows, args.summary, args.bound)
     print(f"Wrote {len(rows)} raw rows and "
-          f"{len(set((r['model'], r['tool']) for r in rows))} "
+          f"{len(set((r['network'], r['tool']) for r in rows))} "
           f"summary rows", file=sys.stderr)
     return 0
 

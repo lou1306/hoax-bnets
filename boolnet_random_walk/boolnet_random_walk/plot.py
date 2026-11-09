@@ -132,9 +132,9 @@ def tool_colors(tools: list[str]) -> dict[str, tuple]:
 
 
 def plot_step_panels(df, models, pretty_order, colors, out_path, xlim=None):
-    """Stack one short, full-width box panel per model."""
+    """Stack one short, full-width box panel per network."""
     nrows = len(models)
-    tool_counts = [len(set(df[df["model"] == model]["tool"]))
+    tool_counts = [len(set(df[df["network"] == model]["tool"]))
                    for model in models]
     fig, axes = plt.subplots(
         nrows, 1, squeeze=False,
@@ -144,7 +144,7 @@ def plot_step_panels(df, models, pretty_order, colors, out_path, xlim=None):
         gridspec_kw={"height_ratios": tool_counts})
 
     for idx, (ax, model) in enumerate(zip(axes.flat, models)):
-        model_df = df[df["model"] == model].copy()
+        model_df = df[df["network"] == model].copy()
         values = pd.to_numeric(model_df["per_step_s"], errors="coerce")
         model_df = model_df[values > 0].copy()
         if model_df.empty:
@@ -187,7 +187,7 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
     """Plot startup-adjusted per-step times as small-multiple box plots."""
     df = read_timing_files(files)
     required = {
-        "tool", "model", "bound", "fixed_s", "per_step_s",
+        "tool", "network", "bound", "fixed_s", "per_step_s",
         "hit_bound", "status",
     }
     missing = required - set(df.columns)
@@ -206,7 +206,7 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
     if df.empty:
         print("No bound-hitting timing rows to plot.")
         return
-    present = set(df["model"].values.tolist())
+    present = set(df["network"].values.tolist())
     models = [model for model in MODEL_ORDER if model in present]
     models += sorted(present - set(MODEL_ORDER))
 
