@@ -36,11 +36,11 @@ uv sync
 
 ```bash
 cd boolnet_random_walk
-uv run bnet_stats ../benchmarks/**/*.bnet > ../submitted/data-benchmarks.csv
+uv run bnet_stats ../benchmarks/**/*.bnet > ../submitted/benchmarks.csv
 
 # Or, if the shell does not support **:
 find ../benchmarks -iname "*.bnet" | xargs uv run bnet_stats \
-  > ../submitted/data-benchmarks.csv
+  > ../submitted/benchmarks.csv
 ```
 
 The `variables` column counts all variables, including inputs. The `inputs`
