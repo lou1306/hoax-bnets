@@ -215,16 +215,23 @@ def plot_timing(files: list[str], out_dir: Path) -> None:
     big = sorted(model for model in models if model in BIG_MODELS)
     big += sorted(model for model in models
                   if model not in SMALL_MODELS and model not in BIG_MODELS)
-    per_step = pd.to_numeric(df["per_step_s"], errors="coerce")
-    per_step = per_step[per_step > 0]
-    xlim = ((per_step.min() * 0.65, per_step.max() * 1.5)
-            if not per_step.empty else None)
+
+    def group_xlim(group: list[str]):
+        values = pd.to_numeric(
+            df[df["network"].isin(group)]["per_step_s"], errors="coerce")
+        values = values[values > 0]
+        if values.empty:
+            return None
+        return values.min() * 0.75, values.max() * 1.25
+
     if small:
         plot_step_panels(df, small, pretty_order, colors,
-                         out_dir / "eager-per-step-small.pdf", xlim=xlim)
+                         out_dir / "eager-per-step-small.pdf",
+                         xlim=group_xlim(small))
     if big:
         plot_step_panels(df, big, pretty_order, colors,
-                         out_dir / "eager-per-step-big.pdf", xlim=xlim)
+                         out_dir / "eager-per-step-big.pdf",
+                         xlim=group_xlim(big))
 
     # Startup cost, box plot by tool (all models pooled).
     startup = all_df.copy()
