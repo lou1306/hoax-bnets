@@ -486,7 +486,7 @@ def _build_engine(
 
 
 def _start_rows(
-        tier: str, name: str, net: BNet, start: int, start_index: int,
+        tier: str, name: str, net: BNet, start: int,
         patterns: Sequence[tuple[str, str, int]], budgets: dict,
         expected_fn=None, cone: bool = False) -> list[dict]:
     """Evaluate every subspace from one start, releasing cells per cone."""
@@ -526,7 +526,7 @@ def _start_rows(
             verdict: Verdict = condition.terminal(start)
             elapsed = time.perf_counter() - started
             rows[index] = _row(
-                tier, name, net, start, start_index, label, pattern, width,
+                tier, name, net, start, label, pattern, width,
                 expected, verdict.name, "decided", "", "", elapsed,
                 0.0, "", budgets)
         return [row for row in rows if row is not None]
@@ -603,7 +603,7 @@ def _start_rows(
             resource = "" if verdict.resource is None else verdict.resource.value
             detail = verdict.detail or ""
         row = _row(
-            tier, name, net, start, start_index, label, pattern, width,
+            tier, name, net, start, label, pattern, width,
             expected, actual, status, resource, detail, elapsed,
             0.0, cone_label, budgets)
         rows[index] = row
@@ -621,7 +621,7 @@ def _budget_label(budgets: dict) -> str:
 
 
 def _row(
-        tier: str, name: str, net: BNet, start: int, start_index: int,
+        tier: str, name: str, net: BNet, start: int,
         label: str, pattern: str, width: int,
         expected: str | None, actual: str, status: str, resource: str,
         detail: str, elapsed: float, setup_ms: float, cone: str,
@@ -633,7 +633,6 @@ def _row(
         "tier": tier,
         "network": name,
         "|B|": net.n,
-        "start_index": start_index,
         "start": _start_label(net, start),
         "subspace": label,
         "pattern": pattern,
@@ -665,12 +664,12 @@ def _small_rows(
     rows: list[dict] = []
     space_cache: dict = {}
     cycle_cache: dict = {}
-    for start_index, start in enumerate(starts):
+    for start in starts:
         reachable = _reachable_attractors(graph, attractors, net, start)
         print(f"    start {_start_label(net, start)}: "
               f"{len(reachable)} reachable attractors", file=sys.stderr)
         rows.extend(_start_rows(
-            "small", name, net, start, start_index, patterns, budgets,
+            "small", name, net, start, patterns, budgets,
             cone=cone,
             expected_fn=lambda pattern: _expected_inf(
                 graph, reachable, pattern, net, space_cache, cycle_cache)))
@@ -681,9 +680,9 @@ def _large_rows(
         name: str, net: BNet, patterns: Sequence[tuple[str, str, int]],
         starts: Sequence[int], budgets: dict, *, cone: bool = False) -> list[dict]:
     rows: list[dict] = []
-    for start_index, start in enumerate(starts):
+    for start in starts:
         rows.extend(_start_rows(
-            "large", name, net, start, start_index, patterns, budgets,
+            "large", name, net, start, patterns, budgets,
             cone=cone))
     return rows
 
@@ -813,7 +812,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             name, net, patterns, starts, budgets, cone=args.cone))
 
     args.out_data.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["tier", "network", "|B|", "start_index", "start", "subspace",
+    fields = ["tier", "network", "|B|", "start", "subspace",
               "pattern", "width", "expected", "actual", "status", "resource",
               "detail", "correct", "cone", "time_ms", "setup_ms", "budget"]
     with args.out_data.open("w", newline="") as handle:
