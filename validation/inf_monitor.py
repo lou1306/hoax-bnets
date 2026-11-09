@@ -485,6 +485,13 @@ def _build_engine(
     return None, last, (time.perf_counter() - started) * 1000.0
 
 
+def _cone_label(net: BNet, mask: int) -> str:
+    """Encode a cone mask in sorted-variable-name order."""
+    return "".join(
+        "1" if mask & (1 << net.index[name]) else "0"
+        for name in _sorted_order(net))
+
+
 def _start_rows(
         tier: str, name: str, net: BNet, start: int,
         patterns: Sequence[tuple[str, str, int]], budgets: dict,
@@ -512,7 +519,7 @@ def _start_rows(
                 mask = full_mask & cone_from_required(
                     net, required, full_mask)
                 cone_cache[required] = mask
-            cone_label = f"{mask:x}"
+            cone_label = _cone_label(net, mask)
         else:
             mask = None
             cone_label = "full"

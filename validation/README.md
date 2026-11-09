@@ -61,6 +61,12 @@ Outputs:
 - `submitted/fig/inf-monitor.pdf`
 - `submitted/fig/inf-monitor-times-{small,large}.pdf`
 
+In `inf-monitor-all.csv`, `start`, `pattern`, and `cone` use sorted-variable-name
+order. `cone` is a full-width bitstring: `1` means the variable is in the
+condition cone. It is blank for a terminal start state — one with no enabled
+changeable variable, so no symbolic engine is built. `full` appears only under
+`--no-cone`.
+
 Small networks: `mammalian-cell-cycle`, `budding-yeast-cell-cycle`,
 `pancreatic-cancer-reduced`, `merge-hematopoiesis`, and `tournier-apoptosis`.
 Large networks: `immune-system`, `epithelial`, `breast-cancer-mdamb231`, and
