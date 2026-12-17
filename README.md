@@ -1,7 +1,8 @@
 # Replication package
 
-Code and data for the manuscript *AllSAT-based probabilistic trace sampling
-for symbolic automata, with an application to Boolean networks*.
+Code and data for the manuscript 
+*Efficient Simulation and Monitoring of Boolean
+Networks with Weighted Asynchrony*. 
 
 ## Structure
 
